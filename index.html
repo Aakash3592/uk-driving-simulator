@@ -2,25 +2,36 @@
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1d21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Driving Test">
+<meta name="description" content="Practise for the UK practical driving test in your browser – roundabouts, traffic lights, junctions, zebra crossings, speed limits and examiner-style marking.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>UK Driving Test Simulator – Practical Test Practice</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#1b1d21;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block}
-.panel{background:rgba(18,22,30,.82);border:1px solid rgba(255,255,255,.12);border-radius:12px;backdrop-filter:blur(4px)}
-#nav{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 16px;min-width:300px;max-width:92vw}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1d21;font-family:"Segoe UI",Roboto,-apple-system,Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+body{position:fixed;inset:0;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{background:rgba(18,22,30,.82);border:1px solid rgba(255,255,255,.12);border-radius:12px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#nav{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 16px;min-width:300px;max-width:92vw}
 #navArrow{font-size:34px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#1f6feb;border-radius:10px;flex:none}
 #navText{font-size:16px;font-weight:600;line-height:1.25}
 #navDist{font-size:13px;opacity:.75;font-weight:400}
-#info{position:fixed;top:10px;left:10px;padding:10px 12px;font-size:13px;line-height:1.6;min-width:190px}
+#info{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));padding:10px 12px;font-size:13px;line-height:1.6;min-width:190px}
 #info b{font-size:15px}
 .fc{display:flex;gap:6px;margin-top:4px}
 .fc span{padding:2px 8px;border-radius:6px;font-weight:700;font-size:13px}
 .fD{background:#2d6cdf}.fS{background:#d9822b}.fX{background:#d93025}
-#mini{position:fixed;right:10px;bottom:10px;width:230px;height:150px;padding:0;overflow:hidden}
+#mini{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:230px;height:150px;padding:0;overflow:hidden}
 #minimap{width:100%;height:100%}
-#dash{position:fixed;left:10px;bottom:10px;display:flex;align-items:center;gap:12px;padding:10px 14px}
+#dash{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;padding:10px 14px}
 #spd{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;min-width:62px;text-align:right;line-height:1}
 .unit{font-size:12px;opacity:.7;margin-left:2px}
 .limit{width:50px;height:50px;border-radius:50%;background:#fff;border:6px solid #d0021b;color:#000;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
@@ -32,40 +43,74 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1d21;font-family:"S
 .icons span{padding:1px 6px;border-radius:5px;background:#2a2f37;opacity:.55}
 .icons span.on{opacity:1;background:#1f6feb}
 #road{font-size:11px;opacity:.75;max-width:150px}
-#toasts{position:fixed;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;width:310px;max-width:60vw;pointer-events:none}
+#toasts{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px;width:310px;max-width:60vw;pointer-events:none;z-index:12}
 .toast{padding:8px 10px;border-radius:9px;font-size:13px;line-height:1.3;animation:tin .25s ease;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .toast.D{background:rgba(45,108,223,.95)}.toast.S{background:rgba(217,130,43,.97)}.toast.X{background:rgba(217,48,37,.97)}.toast.I{background:rgba(30,140,80,.95)}
 @keyframes tin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
-#big{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);font-size:84px;font-weight:900;color:#ff3b30;text-shadow:0 0 30px rgba(0,0,0,.8);display:none;pointer-events:none;letter-spacing:4px}
-#exam{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);padding:10px 16px;font-size:15px;max-width:min(620px,92vw);text-align:center;display:none;border-color:#f5c518}
+#big{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);font-size:84px;font-weight:900;color:#ff3b30;text-shadow:0 0 30px rgba(0,0,0,.8);display:none;pointer-events:none;letter-spacing:4px;z-index:13}
+#exam{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);padding:10px 16px;font-size:15px;max-width:min(620px,92vw);text-align:center;display:none;border-color:#f5c518;z-index:11}
 #exam .who{font-size:11px;letter-spacing:1px;color:#f5c518;font-weight:700;display:block;margin-bottom:2px}
-.screen{position:fixed;inset:0;background:rgba(10,12,16,.92);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 14px;z-index:20}
+.screen{position:fixed;inset:0;background:rgba(10,12,16,.92);display:none;align-items:flex-start;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:max(30px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));z-index:20}
 .screen.show{display:flex}
 .card{background:#1d222b;border:1px solid #333b48;border-radius:16px;padding:24px;max-width:860px;width:100%}
 h1{margin:0 0 4px;font-size:30px}h2{margin:18px 0 8px;font-size:19px;color:#8ab4ff}
 .sub{opacity:.75;margin-bottom:16px}
-.btn{display:inline-block;background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}
+.btn{display:inline-block;background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;margin:4px 6px 4px 0;touch-action:manipulation}
 .btn:hover{filter:brightness(1.12)}.btn:focus-visible{outline:3px solid #ffd33d}
 .btn.alt{background:#39414f}.btn.green{background:#1a8f4c}
-.opt{display:block;width:100%;text-align:left;background:#2a313d;border:1px solid #3b4556;color:#fff;border-radius:10px;padding:12px;margin:8px 0;font-size:15px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;background:#2a313d;border:1px solid #3b4556;color:#fff;border-radius:10px;padding:12px;margin:8px 0;font-size:15px;cursor:pointer;touch-action:manipulation}
 .opt:hover{background:#334058}
 table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{padding:6px 8px;border-bottom:1px solid #333b48;text-align:left;vertical-align:top}
 th{color:#8ab4ff}
 .kbd{display:inline-block;background:#39414f;border-radius:5px;padding:1px 7px;font-family:monospace;font-weight:700;margin:1px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
-@media(max-width:640px){.grid2{grid-template-columns:1fr}#info{font-size:11px;min-width:0}#nav{top:auto;bottom:250px}#mini{width:150px;height:100px;bottom:auto;top:150px}#toasts{top:auto;bottom:300px}}
 label.tg{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;cursor:pointer}
+select{font-size:15px}
 .result{font-size:56px;font-weight:900;margin:6px 0}
 .pass{color:#2ee66b}.fail{color:#ff5a4f}
-#touch{position:fixed;inset:auto 0 0 0;height:0;display:none}
-.tb{position:fixed;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.3);color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none}
 .small{font-size:12px;opacity:.75}
 ul{margin:4px 0 8px;padding-left:20px}li{margin:3px 0}
+/* ---- touch controls ---- */
+#touch{display:none}
+body.touch.playing #touch{display:block}
+.tb{position:fixed;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;border-radius:16px;background:rgba(20,24,32,.42);border:2px solid rgba(255,255,255,.38);color:#fff;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;z-index:15;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.tb.down{background:rgba(255,255,255,.4);transform:scale(.96)}
+.tb.on{background:rgba(31,111,235,.8);border-color:#8ab4ff}
+.tb.go{background:rgba(46,230,107,.32)}.tb.brk{background:rgba(255,59,48,.32)}
+.tb.go.down{background:rgba(46,230,107,.6)}.tb.brk.down{background:rgba(255,59,48,.6)}
+#rotate{position:fixed;inset:0;z-index:60;background:#111418;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;line-height:1.5}
+#rotate .ph{font-size:64px;animation:rot 2s ease-in-out infinite}
+@keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait){body.touch #rotate{display:flex}}
+body.touch #info .small{display:none}
+body.touch #mini{right:auto;bottom:auto;width:126px;height:82px}
+body.touch #dash{left:50%;transform:translateX(-50%);padding:6px 10px;gap:8px}
+body.touch #road,body.touch .icons{display:none}
+body.touch #spd{font-size:28px;min-width:44px}
+body.touch .limit{width:38px;height:38px;font-size:14px;border-width:4px}
+body.touch .limit.nsl{border-width:2px}
+body.touch #gear{width:28px;height:28px;font-size:17px}
+body.touch .ind{font-size:20px}
+body.touch #exam{bottom:74px}
+@media (max-height:520px){
+ #info{font-size:11px;padding:6px 8px;min-width:0;line-height:1.4}
+ #info b{font-size:12px}
+ .fc span{font-size:11px;padding:1px 6px}
+ #nav{padding:4px 10px;gap:8px;min-width:0;max-width:46vw}
+ #navArrow{width:32px;height:32px;font-size:22px}
+ #navText{font-size:12px}#navDist{font-size:10px}
+ #toasts{width:230px}.toast{font-size:11px;padding:5px 8px}
+ #exam{font-size:12px;padding:6px 10px;max-width:52vw}
+ #big{font-size:56px}
+ h1{font-size:22px}h2{font-size:16px}.card{padding:16px}.btn{padding:10px 14px;font-size:14px}
+ .result{font-size:40px}
+}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="safe" style="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 
 <div id="nav" class="panel"><div id="navArrow">⬆</div><div><div id="navText">Get ready</div><div id="navDist"></div></div></div>
 <div id="info" class="panel"><b id="modeLbl">Mock test</b><div id="legLbl"></div><div id="timeLbl"></div>
@@ -102,7 +147,8 @@ ul{margin:4px 0 8px;padding-left:20px}li{margin:3px 0}
 
 <div id="ctrl" class="screen"><div class="card">
   <h1>Controls</h1>
-  <div class="grid2" style="margin-top:12px">
+  <h2>Keyboard</h2>
+  <div class="grid2">
    <div><span class="kbd">W</span>/<span class="kbd">↑</span> Accelerate</div><div><span class="kbd">S</span>/<span class="kbd">↓</span> Brake</div>
    <div><span class="kbd">A</span>/<span class="kbd">←</span> Steer left</div><div><span class="kbd">D</span>/<span class="kbd">→</span> Steer right</div>
    <div><span class="kbd">Q</span> Left indicator (press again to cancel)</div><div><span class="kbd">E</span> Right indicator</div>
@@ -111,12 +157,17 @@ ul{margin:4px 0 8px;padding-left:20px}li{margin:3px 0}
    <div><span class="kbd">U</span> Windscreen washers</div><div><span class="kbd">N</span> Rear demister</div>
    <div><span class="kbd">V</span> Camera: top-down → car-behind → first-person</div><div><span class="kbd">P</span>/<span class="kbd">Esc</span> Pause</div>
   </div>
-  <h2>Practice-mode extras</h2>
-  <div><span class="kbd">1</span> Emergency stop · <span class="kbd">2</span> Pull up on the left · <span class="kbd">3</span> Drive back for the bay park · <span class="kbd">4</span> Show me question</div>
+  <div style="margin-top:6px">Practice mode: <span class="kbd">1</span> Emergency stop · <span class="kbd">2</span> Pull up on the left · <span class="kbd">3</span> Drive back for the bay park · <span class="kbd">4</span> Show me question</div>
+  <h2>Phone and tablet (hold the device in landscape)</h2>
+  <ul><li><b>Bottom left:</b> ◀ ▶ steer, with ⇦ M ⇨ (left indicator, mirrors, right indicator) above them.</li>
+  <li><b>Bottom right:</b> GO and BRAKE pedals, with R (reverse) and HORN above them.</li>
+  <li><b>Right-hand row:</b> LIGHTS (dipped headlights), WASH (washers), DE-MIST (rear demister), VIEW (camera), PAUSE.</li>
+  <li><b>Practice mode:</b> extra E-STOP, PULL UP, BAY and SHOW ME buttons appear on the left.</li>
+  <li>You can hold several buttons at once, for example GO with ◀ or ▶.</li>
+  <li>The phone vibrates when you get a fault (Android only), and the screen stays on while you drive.</li></ul>
   <h2>Driving tips for this sim</h2>
   <ul><li>The car is an automatic. Indicators self-cancel after a turn, like a real car.</li>
   <li>Use the routine <b>Mirrors → Signal → Position → Speed → Look</b>: press <span class="kbd">M</span> before signalling or turning.</li>
-  <li>On a phone or tablet, on-screen pedals and buttons appear.</li>
   <li><b>First-person view:</b> you sit on the right, as in a UK car. You have a rear-view mirror, door mirrors, speedometer and steering wheel. Mirrors light up yellow when you press M. In Reverse, the view turns to look back over your shoulder.</li></ul>
   <button class="btn" type="button" data-back>Back</button>
 </div></div>
@@ -158,13 +209,15 @@ ul{margin:4px 0 8px;padding-left:20px}li{margin:3px 0}
 </div></div>
 
 <div id="touch"></div>
-
+<div id="rotate"><div class="ph">📱</div><p><b>Please turn your device sideways</b><br>The simulator plays in landscape.</p></div>
 <script>
 'use strict';
 (function(){
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 const mcv=document.getElementById('minimap'),mctx=mcv.getContext('2d');
 const $=id=>document.getElementById(id);
+const isTouch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window)||(navigator.maxTouchPoints>0);
+if(isTouch)document.body.classList.add('touch');
 const MPH=3.576,TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d};
@@ -336,18 +389,20 @@ function updatePeds(){for(const z of ZEB){z.timer-=dt;if(z.timer<=0&&z.peds.leng
 /* ---------------- FAULTS ---------------- */
 const SEV={D:'Driving fault',S:'Serious fault',X:'Dangerous fault'};
 function fault(sev,cat,detail,key,cd){key=key||cat;cd=cd==null?6:cd;if(!running||finished)return;if(cool[key]&&time-cool[key]<cd)return;cool[key]=time;
- faults.push({sev,cat,detail,t:time-testStart});if(opts.live){toast(sev,`<b>${SEV[sev]}:</b> ${cat}<br><span style="opacity:.9">${detail}</span>`);beep(sev==='D'?520:300,.15)}updCounts();
+ faults.push({sev,cat,detail,t:time-testStart});if(opts.live){toast(sev,`<b>${SEV[sev]}:</b> ${cat}<br><span style="opacity:.9">${detail}</span>`);beep(sev==='D'?520:300,.15);
+  try{if(navigator.vibrate)navigator.vibrate(sev==='D'?60:[90,60,90])}catch(e){}}updCounts();
  if(sev==='X'&&mode==='test'&&endTimer<0){examiner('That was a dangerous fault. The examiner is ending the test here for safety.');endTimer=time+3.5}}
 function updCounts(){$('cD').textContent=faults.filter(f=>f.sev==='D').length;$('cS').textContent=faults.filter(f=>f.sev==='S').length;$('cX').textContent=faults.filter(f=>f.sev==='X').length}
-function toast(cls,html,dur){const d=document.createElement('div');d.className='toast '+cls;d.innerHTML=html;$('toasts').prepend(d);while($('toasts').children.length>5)$('toasts').lastChild.remove();setTimeout(()=>d.remove(),dur||5000)}
+function toast(cls,html,dur){const d=document.createElement('div');d.className='toast '+cls;d.innerHTML=html;$('toasts').prepend(d);const mx=isTouch?2:5;while($('toasts').children.length>mx)$('toasts').lastChild.remove();setTimeout(()=>d.remove(),dur||5000)}
 let examT=0;
 function examiner(txt,dur){$('examTxt').textContent=txt;$('exam').style.display='block';examT=time+(dur||6);say(txt)}
 function say(t){if(!opts.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------------- AUDIO ---------------- */
 let AC=null,eng=null,engG=null,hornO=null,hornG=null;
-function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;engG=AC.createGain();engG.gain.value=0;eng.connect(f);f.connect(engG);engG.connect(AC.destination);eng.start();
- hornO=AC.createOscillator();hornO.type='square';hornO.frequency.value=410;hornG=AC.createGain();hornG.gain.value=0;hornO.connect(hornG);hornG.connect(AC.destination);hornO.start()}catch(e){AC=null}}
+function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;engG=AC.createGain();engG.gain.value=0;eng.connect(f);f.connect(engG);engG.connect(AC.destination);eng.start();
+ hornO=AC.createOscillator();hornO.type='square';hornO.frequency.value=410;hornG=AC.createGain();hornG.gain.value=0;hornO.connect(hornG);hornG.connect(AC.destination);hornO.start();
+ const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 function beep(f,d,vol){if(!AC||!opts.sound)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=vol||.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02)}
 function audioTick(){if(!AC)return;const on=opts.sound&&running&&!paused;engG.gain.setTargetAtTime(on?.035:0,AC.currentTime,.05);const sp=Math.abs(P.v)/MPH;const g=sp<15?sp/15:sp<30?(sp-15)/15:sp<45?(sp-30)/15:(sp-45)/30;
  eng.frequency.setTargetAtTime(45+g*55+Math.min(sp,15)*1.5,AC.currentTime,.08);hornG.gain.setTargetAtTime(on&&P.horn?.05:0,AC.currentTime,.01)}
@@ -374,15 +429,23 @@ function instrFor(step){const n=step.n,eIn=step.via,eOut=step.oe,fromN=other(eIn
  return{t:`${tw}${onto}`,a}}
 function pickTargets(n){const pool=EDGES.filter(e=>!e.noAI);const out=[];let last=EDGES[3];while(out.length<n){const e=pick(pool);if(e===last||out.includes(e))continue;out.push(e);last=e}return out}
 
+/* ---------------- MOBILE HELPERS ---------------- */
+let wakeLock=null;
+async function keepAwake(){try{if('wakeLock' in navigator&&running&&!document.hidden){wakeLock=await navigator.wakeLock.request('screen')}}catch(e){}}
+function goFullscreen(){if(!isTouch)return;try{const el=document.documentElement;const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(rq&&!(document.fullscreenElement||document.webkitFullscreenElement)){const p=rq.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
+
 /* ---------------- GAME FLOW ---------------- */
-function startGame(m){mode=m;initAudio();if(AC&&AC.state==='suspended')AC.resume();time=0;testStart=0;faults=[];cool={};finished=false;endTimer=-1;peds=[];for(const z of ZEB){z.peds=[];z.timer=rand(1,4)}
+function startGame(m){mode=m;initAudio();goFullscreen();time=0;testStart=0;faults=[];cool={};finished=false;endTimer=-1;peds=[];for(const z of ZEB){z.peds=[];z.timer=rand(1,4)}
+ for(const k in keys)keys[k]=false;
  resetPlayer();spawnTraffic();
  parked=[];const tops=bays.filter(b=>b.top);targetBay=tops[3+Math.floor(Math.random()*7)];for(const b of bays){if(b===targetBay)continue;if(Math.random()<.55)parked.push({x:b.x+b.w/2,y:b.y+b.h/2,ang:b.top?(Math.random()<.5?Math.PI/2:-Math.PI/2):(Math.random()<.5?-Math.PI/2:Math.PI/2),v:0,color:pick(COLORS),len:34,wid:16})}
  legs=m==='test'?pickTargets(5).concat([EDGES[3]]):pickTargets(1);legIdx=0;target=legs[0];
  ev={tell:false,show:{st:m==='test'?'pending':'idle'},pull:{st:'idle'},es:{st:'idle'},bay:{st:'idle'},drivingT:0};
  updCounts();$('modeLbl').textContent=m==='test'?'Mock driving test':'Practice drive';$('toasts').innerHTML='';
- hideScreens();running=true;paused=false;navKey='';
- if(m==='test')askTell();else examiner('Practice drive. Check your mirrors with M, then follow the sat-nav directions. Press 1–4 to practise the exercises.',7)}
+ hideScreens();running=true;paused=false;navKey='';document.body.classList.add('playing');
+ document.querySelectorAll('.tb.prac').forEach(b=>b.style.display=m==='practice'?'flex':'none');
+ keepAwake();setTimeout(placeMini,50);
+ if(m==='test')askTell();else examiner('Practice drive. Check your mirrors, then follow the sat-nav directions.'+(isTouch?' Use the buttons on the left to practise the exercises.':' Press 1 to 4 to practise the exercises.'),7)}
 function hideScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'))}
 function show(id){hideScreens();$(id).classList.add('show')}
 
@@ -402,10 +465,10 @@ const SHOW=[{q:'When it’s safe to do so, show me how you would wash and clean 
  {q:'When it’s safe to do so, show me how you would set the rear demister.',k:'N'},{q:'When it’s safe to do so, show me how you would operate the horn.',k:'H'}];
 function askTell(){paused=true;const q=pick(TELL);$('tellQ').textContent=q[0];const os=[{t:q[1],ok:1}].concat(q[2].map(t=>({t,ok:0}))).sort(()=>Math.random()-.5);
  const box=$('tellOpts');box.innerHTML='';os.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=o.t;b.addEventListener('click',()=>{
-  hideScreens();paused=false;if(o.ok)toast('I','✔ Correct tell me answer.');else{fault('D','Show me / Tell me','Incorrect tell me answer. Correct: '+q[1],'tell',0)}
+  hideScreens();paused=false;initAudio();if(o.ok)toast('I','✔ Correct tell me answer.');else{fault('D','Show me / Tell me','Incorrect tell me answer. Correct: '+q[1],'tell',0)}
   examiner('Thank you. When you’re ready, check your mirrors and blind spot, then move off and follow the sat-nav directions.',7)});box.appendChild(b)});show('tell');say(q[0])}
 
-function endTest(reason){if(finished)return;finished=true;running=false;paused=false;
+function endTest(reason){if(finished)return;finished=true;running=false;paused=false;document.body.classList.remove('playing');for(const k in keys)keys[k]=false;
  const d=faults.filter(f=>f.sev==='D').length,s=faults.filter(f=>f.sev==='S').length,x=faults.filter(f=>f.sev==='X').length;const pass=d<=15&&s===0&&x===0;
  const byCat={};for(const f of faults){byCat[f.cat]=byCat[f.cat]||{D:0,S:0,X:0};byCat[f.cat][f.sev]++}
  const TIPS={'Mirrors':'Check your mirrors well before you signal, change direction or change speed (Mirrors – Signal – Position – Speed – Look).','Signals':'Signal clearly and in good time, cancel the signal afterwards and never give a misleading signal.',
@@ -418,7 +481,8 @@ function endTest(reason){if(finished)return;finished=true;running=false;paused=f
  if(!faults.length)h+='<p>🎉 A clean sheet – no faults recorded. Excellent driving!</p>';
  else{h+='<h2>Marking sheet</h2><table><tr><th>Fault</th><th>D</th><th>S</th><th>X</th><th>How to improve</th></tr>';for(const c in byCat){h+=`<tr><td>${c}</td><td>${byCat[c].D||''}</td><td>${byCat[c].S||''}</td><td>${byCat[c].X||''}</td><td class="small">${TIPS[catBase(c)]||''}</td></tr>`}h+='</table>';
   h+='<h2>Every fault, in order</h2><table><tr><th>Time</th><th>Type</th><th>Details</th></tr>'+faults.map(f=>`<tr><td>${fmtT(f.t)}</td><td>${SEV[f.sev]}</td><td>${f.cat}: ${f.detail}</td></tr>`).join('')+'</table>'}
- $('resBody').innerHTML=h;show('results');say(pass?'Congratulations, you have passed.':'I’m sorry, you have not passed on this occasion.')}
+ $('resBody').innerHTML=h;show('results');say(pass?'Congratulations, you have passed.':'I’m sorry, you have not passed on this occasion.');
+ try{wakeLock&&wakeLock.release();wakeLock=null}catch(e){}}
 const fmtT=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
 /* ---------------- PLAYER ---------------- */
@@ -518,7 +582,7 @@ function updateEvents(){const sp=Math.abs(P.v),mph=sp/MPH;const ci=P.curEdgeInfo
  if(po.st==='active'){if(sp<.3&&P.stillT>1.2&&time-po.t>2){po.st='done';evalPull()}}
  const es=ev.es;
  if(es.st==='queued'&&onEdge&&ci.e.limit<=40&&mph>18&&ci.distLine>220&&!ZEB.some(z=>z.e===ci.e&&Math.abs(z.x-P.x)+Math.abs(z.y-P.y)<220)){es.st='warn';es.t=time+rand(5,8);examiner('In a moment I’ll ask you to stop as if in an emergency. When I say “Stop”, stop the car quickly and under control.',7)}
- if(es.st==='warn'&&time>es.t&&mph>12&&onEdge&&ci.distLine>120){es.st='go';es.t=time;es.ang=P.ang;es.react=null;es.dev=0;$('big').style.display='block';say('Stop!');beep(880,.5,.15)}
+ if(es.st==='warn'&&time>es.t&&mph>12&&onEdge&&ci.distLine>120){es.st='go';es.t=time;es.ang=P.ang;es.react=null;es.dev=0;$('big').style.display='block';say('Stop!');beep(880,.5,.15);try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
  if(es.st==='go'){if(keys.down&&es.react==null)es.react=time-es.t;es.dev=Math.max(es.dev,Math.abs(angDiff(P.ang,es.ang)));
   if(sp<.3){$('big').style.display='none';es.st='done';if(es.react==null||es.react>1.4)fault('S','Controlled stop – promptness','You reacted too slowly to the instruction to stop ('+(es.react==null?'no braking':es.react.toFixed(1)+' s')+').','esp',0);
    if(es.dev>.3)fault('D','Controlled stop – control','The car swerved during the emergency stop. Keep it straight.','esc',0);
@@ -570,16 +634,33 @@ function updateHUD(){const mph=Math.abs(P.v)/MPH;$('spd').textContent=Math.round
  ls.className='limit'+(nsl?' nsl':'');ls.textContent=nsl?'':lim;ls.title=nsl?'National speed limit ('+lim+' mph here)':lim+' mph';
  $('road').innerHTML=name+'<br>'+(nsl?'National limit – '+lim+' mph':lim+' mph limit');
  $('icM').classList.toggle('on',time-P.lastMirror<1.5);$('icL').classList.toggle('on',P.lights);$('icN').classList.toggle('on',P.demist);$('icU').classList.toggle('on',time<P.wash);
+ if(isTouch){TB.lights&&TB.lights.classList.toggle('on',P.lights);TB.demist&&TB.demist.classList.toggle('on',P.demist);TB.wash&&TB.wash.classList.toggle('on',time<P.wash);TB.mir&&TB.mir.classList.toggle('on',time-P.lastMirror<1.2);
+  TB.rev&&TB.rev.classList.toggle('on',P.gear==='R');TB.indL&&TB.indL.classList.toggle('on',P.ind==='L'&&blink);TB.indR&&TB.indR.classList.toggle('on',P.ind==='R'&&blink)}
  $('legLbl').textContent=mode==='test'?'Route '+Math.min(legIdx+1,legs.length)+' of '+legs.length:'Free practice';$('timeLbl').textContent='Time '+fmtT(time-testStart)}
 
 /* ---------------- RENDER (2D) ---------------- */
+const TB={};let TL={leftW:0,rightW:0};
 let W=0,H=0,DPR=1,zoom=1.2,camA=0;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}
-addEventListener('resize',resize);resize();
+function safeIns(){const cs=getComputedStyle($('safe'));return{t:parseFloat(cs.paddingTop)||0,r:parseFloat(cs.paddingRight)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0}}
+function placeMini(){if(!isTouch)return;const r=$('info').getBoundingClientRect();const m=$('mini');m.style.left=r.left+'px';m.style.top=(r.bottom+6)+'px'}
+function layoutTouch(){if(!isTouch)return;const si=safeIns();const S=Math.round(clamp(Math.min(W,H)*.21,60,100)),s=Math.round(S*.6),g=8,m=10,t=Math.round(s*.85);
+ const pos=(id,side,x,b,w,h,fs)=>{const el=TB[id];if(!el)return;el.style.left=el.style.right='';el.style[side]=(x+(side==='left'?si.l:si.r))+'px';el.style.bottom=(b+si.b)+'px';el.style.width=w+'px';el.style.height=h+'px';el.style.fontSize=fs+'px'};
+ pos('steerL','left',m,m,S,S,S*.42);pos('steerR','left',m+S+g,m,S,S,S*.42);
+ const b2=m+S+g;pos('indL','left',m,b2,s,s,s*.5);pos('mir','left',m+s+g,b2,s,s,s*.42);pos('indR','left',m+2*(s+g),b2,s,s,s*.5);
+ const b3=b2+s+g,pw=Math.round(s*1.15);['p1','p2','p3','p4'].forEach((id,i)=>pos(id,'left',m+i*(pw+g),b3,pw,Math.round(s*.8),Math.max(9,s*.2)));
+ const goH=Math.round(S*1.3);pos('go','right',m,m,S,goH,S*.3);pos('brk','right',m+S+g,m,S,S,S*.22);
+ const r2=m+goH+g;pos('rev','right',m,r2,s,s,s*.42);pos('horn','right',m+s+g,r2,s,s,s*.24);
+ const r3=r2+s+g;['pause','cam','demist','wash','lights'].forEach((id,i)=>pos(id,'right',m+i*(t+g),r3,t,t,t*.22));
+ const tbW=si.r+m+5*t+4*g;const free=W-2*Math.max(si.l+m+2*S+g,tbW)-16;$('exam').style.maxWidth=Math.max(240,free)+'px';
+ TL={leftW:si.l+m+2*S+g,rightW:si.r+m+2*S+g}}
+function resize(){DPR=Math.min(isTouch?1.5:2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);layoutTouch();placeMini();
+ if(isTouch&&H>W&&running&&!paused&&!$('tell').classList.contains('show')){paused=true;show('pause');for(const k in keys)keys[k]=false}}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)visualViewport.addEventListener('resize',resize);
+resize();
 function roadPath(c,e,w){c.lineWidth=w;c.beginPath();c.moveTo(e.a.x,e.a.y);c.lineTo(e.b.x,e.b.y);c.stroke()}
 function draw(){if(opts.view==='fp'&&(running||finished)){draw3D();drawMini();return}
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#5f9e4a';ctx.fillRect(0,0,W,H);
- const sp=Math.abs(P.v);const tz=clamp(1.35-sp/380,.8,1.35)*(W<700?.8:1);zoom+=(tz-zoom)*.03;
+ const sp=Math.abs(P.v);const tz=clamp(1.35-sp/380,.8,1.35)*(Math.min(W,H)<500?.75:W<700?.8:1);zoom+=(tz-zoom)*.03;
  ctx.save();if(opts.carView){camA+=angDiff(-P.ang-Math.PI/2,camA)*.12;ctx.translate(W/2,H*.64);ctx.rotate(camA)}else{ctx.translate(W/2,H/2)}ctx.scale(zoom,zoom);ctx.translate(-P.x,-P.y);
  const R=Math.hypot(W,H)/zoom/2+60;const vis=(x,y,m)=>Math.abs(x-P.x)<R+m&&Math.abs(y-P.y)<R+m;
  ctx.fillStyle='#b9b9b9';ctx.fillRect(CP.x-8,CP.y-8,CP.w+16,CP.h+16);ctx.fillStyle='#4a4d52';ctx.fillRect(CP.x,CP.y,CP.w,CP.h);
@@ -764,12 +845,13 @@ function dashboard(dh){const g=ctx,top=H-dh;const mph=Math.abs(P.v)/MPH;
  g.fillStyle='#202329';g.beginPath();g.moveTo(W*.3,top+dh*.05);g.quadraticCurveTo(W/2,top-dh*.1,W*.7,top+dh*.05);g.lineTo(W*.68,top+dh*.75);g.lineTo(W*.32,top+dh*.75);g.closePath();g.fill();
  g.fillStyle='#0c0d0f';g.fillRect(0,0,W,Math.max(10,H*.03));g.beginPath();g.moveTo(0,0);g.lineTo(W*.075,0);g.lineTo(W*.02,top+dh*.12);g.lineTo(0,top+dh*.12);g.fill();g.beginPath();g.moveTo(W,0);g.lineTo(W*.925,0);g.lineTo(W*.98,top+dh*.12);g.lineTo(W,top+dh*.12);g.fill();
  const lit=time-P.lastMirror<1.2;const ca=Math.cos(P.ang),sa=Math.sin(P.ang);
- const mw=clamp(W*.28,140,380),mh=mw*.27,mx=W/2-mw/2,my=Math.max(78,H*.1);
+ const mw=clamp(W*.28,140,380),mh=mw*.27,mx=W/2-mw/2,my=Math.max(isTouch?62:78,H*.1);
  g.fillStyle='#0c0d0f';g.fillRect(W/2-3,0,6,my);
  drawMirror(mirrorView('rear',mw,mh,P.x-ca*10,P.y-sa*10,P.ang+Math.PI),mx,my,mw,mh,8,lit);
- const sw=clamp(W*.13,70,170),shh=sw*.62,sy=top-shh*.55;
- drawMirror(mirrorView('right',sw,shh,P.x-sa*9-ca*2,P.y+ca*9-sa*2,P.ang+Math.PI-.28),W-sw-14,sy,sw,shh,10,lit);
- drawMirror(mirrorView('left',sw,shh,P.x+sa*9-ca*2,P.y-ca*9-sa*2,P.ang+Math.PI+.28),14,sy,sw,shh,10,lit);
+ const sw=isTouch?clamp(W*.11,70,120):clamp(W*.13,70,170),shh=sw*.62,sy=top-shh*.55;
+ const lx=isTouch?TL.leftW+12:14,rx=isTouch?W-TL.rightW-12-sw:W-sw-14;
+ drawMirror(mirrorView('right',sw,shh,P.x-sa*9-ca*2,P.y+ca*9-sa*2,P.ang+Math.PI-.28),rx,sy,sw,shh,10,lit);
+ drawMirror(mirrorView('left',sw,shh,P.x+sa*9-ca*2,P.y-ca*9-sa*2,P.ang+Math.PI+.28),lx,sy,sw,shh,10,lit);
  const r=clamp(dh*.3,26,110),cy=top+dh*.36,gx=W/2;
  dial(gx-r*1.25,cy,r,mph,80,10,'mph');
  const gr=mph<15?mph/15:mph<30?(mph-15)/15:mph<45?(mph-30)/15:(mph-45)/30;const rpm=Math.abs(P.v)<.3?.8:.9+gr*3.6+(keys.up?.5:0);
@@ -779,7 +861,7 @@ function dashboard(dh){const g=ctx,top=H-dh;const mph=Math.abs(P.v)/MPH;
  const bl=Math.floor(time*2.6)%2===0;g.font='800 '+(r*.32)+'px sans-serif';g.fillStyle=P.ind==='L'&&bl?'#2ee66b':'#2a2f37';g.fillText('◀',gx-r*.42,cy-r*.75);g.fillStyle=P.ind==='R'&&bl?'#2ee66b':'#2a2f37';g.fillText('▶',gx+r*.42,cy-r*.75);
  g.font='700 '+(r*.15)+'px sans-serif';g.fillStyle=P.lights?'#2ee66b':'#2a2f37';g.fillText('LIGHTS',gx,cy-r*1.02);
  const e=P.inNode&&P.inNode.type==='carpark'?null:P.lastEdge;g.save();g.translate(gx,cy+r*.72);g.scale(r/40,r/40);signShape(g,{k:'lim',lim:e?e.limit:10,nsl:e?e.nsl:false});g.restore();
- const gsx=W*.2,gsy=top+dh*.62;g.fillStyle='#0f1114';rr2(gsx-r*.5,gsy-r*.65,r,r*1.3,8);g.fill();g.font='700 '+(r*.22)+'px sans-serif';['P','R','N','D'].forEach((k,i)=>{g.fillStyle=P.gear===k?'#ffd33d':'#5b6470';g.fillText(k,gsx,gsy-r*.45+i*r*.3)});
+ if(!isTouch){const gsx=W*.2,gsy=top+dh*.62;g.fillStyle='#0f1114';rr2(gsx-r*.5,gsy-r*.65,r,r*1.3,8);g.fill();g.font='700 '+(r*.22)+'px sans-serif';['P','R','N','D'].forEach((k,i)=>{g.fillStyle=P.gear===k?'#ffd33d':'#5b6470';g.fillText(k,gsx,gsy-r*.45+i*r*.3)})}
  const wr=clamp(dh*.95,60,340),wx=W/2,wy=H+wr*.42;g.save();g.translate(wx,wy);g.rotate(P.steer*3.6);g.strokeStyle='#1b1d20';g.lineWidth=wr*.13;g.beginPath();g.arc(0,0,wr,0,TAU);g.stroke();g.strokeStyle='#2c3036';g.lineWidth=wr*.04;g.beginPath();g.arc(0,0,wr*1.03,Math.PI*1.1,Math.PI*1.9);g.stroke();
  g.strokeStyle='#202328';g.lineWidth=wr*.11;for(const a of[Math.PI,0,Math.PI/2]){g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*wr,Math.sin(a)*wr);g.stroke()}
  g.fillStyle='#24272c';g.beginPath();g.arc(0,0,wr*.24,0,TAU);g.fill();g.fillStyle='#d0021b';g.font='800 '+(wr*.1)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('L',0,0);g.restore();
@@ -787,11 +869,10 @@ function dashboard(dh){const g=ctx,top=H-dh;const mph=Math.abs(P.v)/MPH;
  if(time<P.wash){g.fillStyle='rgba(180,215,255,.18)';g.fillRect(W*.05,0,W*.9,top)}}
 function draw3D(){ctx.setTransform(DPR,0,0,DPR,0,0);const rev=P.gear==='R';const ca=Math.cos(P.ang),sa=Math.sin(P.ang);
  if(rev){const C=mkCam(P.x-ca*8,P.y-sa*8,P.ang+Math.PI,12,W,H,H*.45,Math.max(W*.6,H*.75));scene(ctx,C,1100,true);
-  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,H-56,W,56);ctx.fillStyle='#ffd33d';ctx.font='700 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('REVERSE – looking back over your shoulder ('+Math.round(Math.abs(P.v)/MPH)+' mph) · press M to check all around',W/2,H-28);
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,H-46,W,46);ctx.fillStyle='#ffd33d';ctx.font='700 '+(W<700?12:16)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('REVERSE – looking back over your shoulder ('+Math.round(Math.abs(P.v)/MPH)+' mph) · press M to check all around',W/2,H-23);
   ctx.strokeStyle='#0c0d0f';ctx.lineWidth=Math.max(14,W*.03);ctx.strokeRect(0,0,W,H);return}
- const dh=Math.round(clamp(H*.3,120,300));const hor=(H-dh)*.5;
- const C=mkCam(P.x-sa*3.5-ca*2,P.y+ca*3.5-sa*2,P.ang,10.5,W,H,hor,Math.max(W*.6,H*.8));scene(ctx,C,1150,true);dashboard(dh)}
-
+ const dh=Math.round(clamp(H*.3,isTouch?110:120,300));const hor=(H-dh)*.5;
+ const C=mkCam(P.x-sa*3.5-ca*2,P.y+ca*3.5-sa*2,P.ang,10.5,W,H,hor,Math.max(W*.6,H*.8));scene(ctx,C,isTouch?950:1150,true);dashboard(dh)}
 
 /* ---------------- LOOP ---------------- */
 let last=performance.now(),lastBlink=0;
@@ -804,9 +885,11 @@ function frame(now){let d=Math.min(.05,(now-last)/1000);last=now;
 
 /* ---------------- INPUT ---------------- */
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyH:'horn'};
-function setView(v){opts.view=v;opts.carView=v==='chase';$('oView').value=v;$('dash').style.display=v==='fp'?'none':'flex';$('exam').style.bottom=v==='fp'?'calc(max(120px,min(30vh,300px)) + 70px)':'92px';if(running)toast('I','Camera: '+({top:'Top-down map',chase:'Car-behind',fp:'First-person dashboard'})[v],1800)}
+function setView(v){opts.view=v;opts.carView=v==='chase';$('oView').value=v;$('dash').style.display=v==='fp'?'none':'flex';
+ $('exam').style.bottom=v==='fp'?'calc(max('+(isTouch?110:120)+'px,min(30vh,300px)) + '+(isTouch?56:70)+'px)':'';
+ if(running)toast('I','Camera: '+({top:'Top-down map',chase:'Car-behind',fp:'First-person dashboard'})[v],1800)}
 function action(code){if(!running)return;
- if(code==='KeyP'||code==='Escape'){if(!$('tell').classList.contains('show')){paused=!paused;paused?show('pause'):hideScreens()}return}
+ if(code==='KeyP'||code==='Escape'){if(!$('tell').classList.contains('show')){paused=!paused;if(paused){show('pause');for(const k in keys)keys[k]=false}else hideScreens()}return}
  if(paused)return;
  if(code==='KeyQ'||code==='BracketLeft'||code==='Comma')setInd('L');
  else if(code==='KeyE'||code==='BracketRight'||code==='Period')setInd('R');
@@ -821,24 +904,36 @@ function action(code){if(!running)return;
 function showCheck(k){const sm=ev.show;if(sm&&sm.st==='active'){sm.st='done';if(k===sm.task.k){toast('I','✔ Show me task done correctly.');examiner('Thank you.',2)}else fault('D','Show me / Tell me','You used the wrong control for the show me task.','show',0)}}
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='SELECT')return;const k=KM[e.code];if(k){keys[k]=true;if(running)e.preventDefault()}if(!e.repeat)action(e.code);if(running&&['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+function releaseAll(){for(const k in keys)keys[k]=false;document.querySelectorAll('.tb.down').forEach(b=>b.classList.remove('down'))}
+addEventListener('blur',releaseAll);
+addEventListener('contextmenu',e=>{if(running)e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();if(running&&!paused&&!$('tell').classList.contains('show')){paused=true;show('pause')}try{speechSynthesis.cancel()}catch(e){}}else{keepAwake();if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}}});
 
-if('ontouchstart' in window||navigator.maxTouchPoints>0){const T=$('touch');T.style.display='block';
- const mk=(lbl,css,down,up)=>{const b=document.createElement('div');b.className='tb';b.textContent=lbl;Object.assign(b.style,css);T.appendChild(b);
-  b.addEventListener('pointerdown',ev=>{ev.preventDefault();initAudio();down()});const u=ev=>{ev.preventDefault();up&&up()};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('pointerleave',u)};
- const hold=k=>[()=>keys[k]=true,()=>keys[k]=false];
- mk('◀',{left:'12px',bottom:'130px'},...hold('left'));mk('▶',{left:'86px',bottom:'130px'},...hold('right'));
- mk('GO',{right:'12px',bottom:'176px',background:'rgba(46,230,107,.35)'},...hold('up'));mk('BRK',{right:'86px',bottom:'176px',background:'rgba(255,59,48,.35)'},...hold('down'));
- mk('⇦',{left:'12px',bottom:'206px',width:'48px',height:'48px'},()=>action('KeyQ'));mk('⇨',{left:'66px',bottom:'206px',width:'48px',height:'48px'},()=>action('KeyE'));
- mk('M',{left:'120px',bottom:'206px',width:'48px',height:'48px'},()=>action('KeyM'));mk('R',{right:'12px',bottom:'250px',width:'48px',height:'48px'},()=>action('KeyR'));
- mk('II',{right:'66px',bottom:'250px',width:'48px',height:'48px'},()=>action('KeyP'));mk('H',{right:'120px',bottom:'250px',width:'48px',height:'48px'},()=>{keys.horn=true;action('KeyH')},()=>keys.horn=false);
- mk('📷',{right:'174px',bottom:'250px',width:'48px',height:'48px'},()=>action('KeyV'))}
+/* touch controls */
+function mkBtn(id,html,cls,down,up){const b=document.createElement('div');b.className='tb '+(cls||'');b.innerHTML=html;b.setAttribute('role','button');$('touch').appendChild(b);TB[id]=b;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('down');initAudio();down&&down()});
+ const u=()=>{if(!b.classList.contains('down'))return;b.classList.remove('down');up&&up()};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,u));
+ b.addEventListener('contextmenu',e=>e.preventDefault());return b}
+if(isTouch){const hold=k=>[()=>{keys[k]=true},()=>{keys[k]=false}];
+ mkBtn('steerL','◀','',...hold('left'));mkBtn('steerR','▶','',...hold('right'));
+ mkBtn('indL','⇦','',()=>action('KeyQ'));mkBtn('mir','M','',()=>action('KeyM'));mkBtn('indR','⇨','',()=>action('KeyE'));
+ mkBtn('go','GO','go',...hold('up'));mkBtn('brk','BRAKE','brk',...hold('down'));
+ mkBtn('rev','R','',()=>action('KeyR'));mkBtn('horn','HORN','',()=>{keys.horn=true;action('KeyH')},()=>{keys.horn=false});
+ mkBtn('lights','LIGHTS','',()=>action('KeyL'));mkBtn('wash','WASH','',()=>action('KeyU'));mkBtn('demist','DE-<br>MIST','',()=>action('KeyN'));mkBtn('cam','VIEW','',()=>action('KeyV'));mkBtn('pause','PAUSE','',()=>action('KeyP'));
+ [['p1','E-STOP','Digit1'],['p2','PULL<br>UP','Digit2'],['p3','BAY','Digit3'],['p4','SHOW<br>ME','Digit4']].forEach(([id,l,c])=>mkBtn(id,l,'prac',()=>action(c)));
+ layoutTouch();
+ document.addEventListener('gesturestart',e=>e.preventDefault());
+ document.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('.screen')))e.preventDefault()},{passive:false});
+ document.addEventListener('dblclick',e=>e.preventDefault());
+ document.addEventListener('touchend',()=>initAudio(),{once:true});
+}
 
 $('bTest').addEventListener('click',()=>startGame('test'));$('bPractice').addEventListener('click',()=>startGame('practice'));
 $('bLearn').addEventListener('click',()=>show('learn'));$('bCtrl').addEventListener('click',()=>show('ctrl'));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{if(running){show('pause')}else show('menu')}));
-$('bResume').addEventListener('click',()=>{paused=false;hideScreens()});$('bEnd').addEventListener('click',()=>endTest('Test ended early.'));
-const toMenu=()=>{running=false;finished=false;paused=false;show('menu');try{speechSynthesis.cancel()}catch(e){}};$('bMenu').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);
+$('bResume').addEventListener('click',()=>{if(isTouch&&innerHeight>innerWidth){toast('I','Turn your device sideways to keep driving.',2500);return}paused=false;hideScreens();initAudio();keepAwake()});$('bEnd').addEventListener('click',()=>endTest('Test ended early.'));
+const toMenu=()=>{running=false;finished=false;paused=false;releaseAll();document.body.classList.remove('playing');show('menu');try{speechSynthesis.cancel()}catch(e){}};$('bMenu').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);
 $('bAgain').addEventListener('click',()=>startGame('test'));
 for(const[id,k]of[['oLive','live'],['oVoice','voice'],['oSound','sound']])$(id).addEventListener('change',e=>{opts[k]=e.target.checked});
 $('oView').addEventListener('change',e=>setView(e.target.value));
@@ -846,7 +941,7 @@ $('oView').addEventListener('change',e=>setView(e.target.value));
 resetPlayer();spawnTraffic();P.x=1600;P.y=1300;
 requestAnimationFrame(frame);
 window.__sim={step(sec){const n=Math.round(sec*60);for(let i=0;i<n;i++){dt=1/60;time+=dt;if(running)updatePlayer();for(const c of cars)updateCar(c);updatePeds();if(running){playerRules();updateEvents();updateNav()}}draw();if(running)updateHUD()},
- P,get cars(){return cars},startGame,keys,NODES,EDGES,get faults(){return faults},get ev(){return ev},action,setView,draw3D};
+ P,get cars(){return cars},startGame,keys,NODES,EDGES,get faults(){return faults},get ev(){return ev},action,setView,draw3D,TB,isTouch};
 })();
 </script>
 </body>

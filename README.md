@@ -4,7 +4,7 @@ A free browser game to practise for the **UK practical driving test**. It covers
 
 **▶ Play now:** https://aakash3592.github.io/uk-driving-simulator/
 
-Works on desktop and mobile. No install, no sign-up, no internet connection needed once the page has loaded.
+Works on **desktop, iPhone, iPad and Android**. No install, no sign-up, no internet connection needed once the page has loaded.
 
 > ⚠️ This is a practice aid for learning the rules and routines. It does not replace lessons with a qualified driving instructor. Always check the official Highway Code.
 
@@ -35,15 +35,42 @@ Mirrors, signals (missing, misleading or not cancelled), use of speed, positioni
 - **Car-behind** (rotating map)
 - **First-person dashboard**: right-hand-drive seat with a 3D view, rear-view and door mirrors, speedometer, rev counter, steering wheel and a look-over-the-shoulder view when reversing
 
-### Also included
-- Free practice mode
-- Highway Code essentials page
-- Examiner voice, engine sound and indicator tick
-- Touch controls on mobile
+---
+
+## 📱 Playing on a phone or tablet
+
+1. Open the play link in **Safari (iPhone/iPad)** or **Chrome (Android)**.
+2. Hold the device **sideways (landscape)**. The game asks you to rotate it if you're holding it upright.
+3. Tap **Start**. On Android the game goes full screen automatically.
+
+**Install it like an app:**
+- **iPhone/iPad:** Share button → **Add to Home Screen**
+- **Android:** ⋮ menu → **Add to Home screen** or **Install app**
+
+When opened from the home screen, it runs full screen with its own icon.
+
+**Touch controls**
+
+| Where | Buttons |
+|---|---|
+| Bottom left | ◀ ▶ steer · ⇦ M ⇨ (left indicator, mirrors, right indicator) |
+| Bottom right | **GO** and **BRAKE** pedals · **R** (reverse) · **HORN** |
+| Right-hand row | **LIGHTS** · **WASH** · **DE-MIST** · **VIEW** (camera) · **PAUSE** |
+| Practice mode | **E-STOP** · **PULL UP** · **BAY** · **SHOW ME** |
+
+**Mobile features**
+- Multi-touch: steer and accelerate at the same time.
+- Vibrates on faults (Android only).
+- The screen stays on while you drive.
+- The game pauses automatically if you take a call or switch apps.
+
+**Tips**
+- On iPhone, turn the **silent switch off** to hear the engine and the examiner.
+- Tap any button once to start the sound.
 
 ---
 
-## 🎮 Controls
+## ⌨️ Keyboard controls
 
 | Key | Action |
 |---|---|
@@ -51,8 +78,7 @@ Mirrors, signals (missing, misleading or not cancelled), use of speed, positioni
 | `S` / `↓` | Brake |
 | `A` / `←` | Steer left |
 | `D` / `→` | Steer right |
-| `Q` | Left indicator (press again to cancel) |
-| `E` | Right indicator (press again to cancel) |
+| `Q` / `E` | Left / right indicator (press again to cancel) |
 | `M` | Check mirrors / blind spot |
 | `R` | Switch Drive ⇄ Reverse (when stopped) |
 | `H` | Horn |
@@ -64,27 +90,34 @@ Mirrors, signals (missing, misleading or not cancelled), use of speed, positioni
 
 **Practice mode extras:** `1` emergency stop · `2` pull up on the left · `3` drive back for the bay park · `4` show me question
 
-**Mobile:** turn your phone to landscape. On-screen buttons appear for steering, accelerating (GO), braking (BRK), indicators, mirrors, reverse, horn, pause and camera.
-
 ### Driving tips
 - Use **Mirrors → Signal → Position → Speed → Look**: press `M` before you signal or turn.
 - The car is an automatic, and the indicators cancel themselves after a turn.
 
 ---
 
-## 🚀 Run locally
+## 📁 Files
 
-The whole game is a single file, `index.html`, written in plain HTML, CSS and JavaScript with no dependencies.
+| File | Purpose |
+|---|---|
+| `index.html` | The whole game: HTML, CSS and JavaScript in one file, with no dependencies |
+| `manifest.webmanifest` | Lets the game be installed to the home screen and open full screen in landscape |
+| `icon-192.png`, `icon-512.png` | App icons for Android and browsers |
+| `apple-touch-icon.png` | Home-screen icon for iPhone/iPad |
+| `.nojekyll` | Tells GitHub Pages to publish the files as they are |
+
+---
+
+## 🚀 Run locally
 
 ```bash
 git clone https://github.com/Aakash3592/uk-driving-simulator.git
 cd uk-driving-simulator
-# Open index.html in your browser, or serve it:
 python -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-Or click **Code → Download ZIP** and open `index.html`.
+You can also open `index.html` directly in a browser. The home-screen install only works when the game is served over http(s), for example from GitHub Pages.
 
 ---
 
@@ -92,12 +125,15 @@ Or click **Code → Download ZIP** and open `index.html`.
 
 - **Rendering:** HTML5 Canvas 2D, including a simple custom 3D projection for the first-person view
 - **Audio:** Web Audio API for the engine, horn and indicator sounds; Web Speech API for the examiner's voice
+- **Input:** Pointer Events for multi-touch buttons; keyboard on desktop
+- **Mobile:** Screen Wake Lock, Vibration and Fullscreen APIs where the browser supports them, and safe-area insets for notched phones
 - **Code layout:** everything is in one `<script>` block in `index.html`, split into sections:
   - `WORLD` – road network, junctions and crossings
   - `STATE` – game state
   - Traffic and pedestrian AI
   - `FAULTS` – fault marking
   - `ROUTE` – sat-nav routing
+  - `MOBILE HELPERS` – wake lock and full screen
   - `GAME FLOW` – test sequence
   - `PLAYER` – car physics and rules
   - `EVENTS` – exercises
@@ -115,7 +151,7 @@ Contributions are welcome:
 2. Create a branch: `git checkout -b feature/my-improvement`
 3. Commit your changes and open a pull request.
 
-Ideas: more road types (bus lanes, box junctions, pelican and puffin crossings), parallel parking and forward bay parking, weather and night driving, a manual gearbox, more show me / tell me questions, and other languages.
+Ideas: more road types (bus lanes, box junctions, pelican and puffin crossings), parallel parking and forward bay parking, weather and night driving, a manual gearbox, tilt-to-steer on phones, more show me / tell me questions, and other languages.
 
 Please report bugs through **Issues**. Include your browser and device, and the steps that cause the problem.
 

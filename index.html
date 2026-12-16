@@ -82,7 +82,7 @@ body.touch.playing #touch{display:block}
 #rotate{position:fixed;inset:0;z-index:60;background:#111418;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px;line-height:1.5}
 #rotate .ph{font-size:64px;animation:rot 2s ease-in-out infinite}
 @keyframes rot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-@media (orientation:portrait){body.touch #rotate{display:flex}}
+@media (orientation:portrait){body.touch.playing #rotate{display:flex}}
 body.touch #info .small{display:none}
 body.touch #mini{right:auto;bottom:auto;width:126px;height:82px}
 body.touch #dash{left:50%;transform:translateX(-50%);padding:6px 10px;gap:8px}
@@ -106,6 +106,14 @@ body.touch #exam{bottom:74px}
  h1{font-size:22px}h2{font-size:16px}.card{padding:16px}.btn{padding:10px 14px;font-size:14px}
  .result{font-size:40px}
 }
+
+#theory .tq{font-size:19px;font-weight:700;margin:10px 0}
+#theory .opt.ok{background:#1a8f4c;border-color:#2ee66b}#theory .opt.bad{background:#a8322b;border-color:#ff5a4f}
+#theory .opt:disabled{cursor:default;opacity:1}
+#theory .bar{height:8px;background:#333b48;border-radius:6px;overflow:hidden;margin:8px 0}#theory .bar i{display:block;height:100%;background:#1f6feb}
+#theory .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;opacity:.85}
+#theory .exp{background:#2a313d;border-left:4px solid #8ab4ff;padding:10px;border-radius:8px;margin:10px 0}
+#theory .flag{background:#39414f}
 </style>
 </head>
 <body>
@@ -131,9 +139,11 @@ body.touch #exam{bottom:74px}
 
 <div id="menu" class="screen show"><div class="card">
   <h1>🚗 UK Driving Test Simulator</h1>
-  <div class="sub">Practise for the UK practical driving test: drive on the left, roundabouts, mini-roundabouts, traffic lights, STOP and GIVE WAY junctions, zebra crossings, 20/30/40/50/60/70 mph limits, dual carriageway, sat-nav independent driving, pull up on the left, emergency stop, Show me/Tell me and a reverse bay park — marked like a real examiner (driving, serious and dangerous faults).</div>
+  <div class="sub">Practise for the UK practical and theory tests: drive on the left, 5 roundabouts (4 big two-lane ones, one with 5 exits), 2 mini-roundabouts, traffic lights, STOP and GIVE WAY junctions, zebra crossings, 20/30/40/50/60/70 mph limits, dual carriageway, sat-nav independent driving, pull up on the left, emergency stop, Show me/Tell me and a reverse bay park — marked like a real examiner (driving, serious and dangerous faults).</div>
   <button class="btn green" id="bTest" type="button">▶ Start mock driving test</button>
   <button class="btn" id="bPractice" type="button">Free practice drive</button>
+  <button class="btn" id="bRb" type="button">⭕ Roundabout challenge</button>
+  <button class="btn" id="bTheory" type="button">📝 Theory test (117 questions)</button>
   <button class="btn alt" id="bLearn" type="button">Highway Code essentials</button>
   <button class="btn alt" id="bCtrl" type="button">Controls</button>
   <h2>Options</h2>
@@ -182,6 +192,7 @@ body.touch #exam{bottom:74px}
   <li><b>Left (1st exit):</b> signal left on the approach, stay in the left lane and keep signalling left as you leave.</li>
   <li><b>Straight ahead:</b> usually no signal on the approach. Signal left after you pass the exit before yours.</li>
   <li><b>Right:</b> signal right on the approach and keep signalling right. After you pass the exit before yours, switch to a left signal.</li>
+  <li><b>Big two-lane roundabouts:</b> left or straight on – use the left lane (unless markings say otherwise); right – use the right lane, stay in it on the roundabout, then move to the left lane when safe before your exit. Watch for vehicles crossing your path.</li>
   <li><b>Mini-roundabouts:</b> the same rules apply. Go round the painted circle; don't drive straight over it or cut across it.</li></ul>
   <h2>Junctions and signs</h2><ul><li><b>STOP sign/solid line:</b> you must stop at the line, even if the road is clear.</li><li><b>GIVE WAY (double broken line):</b> give way to traffic on the major road.</li><li><b>Traffic lights:</b> red = stop; red + amber = stop and don't go until green; green = go if the way is clear; amber = stop, unless you've crossed the line or are too close to stop safely.</li><li>When turning right, give way to oncoming traffic.</li></ul>
   <h2>Pedestrian crossings</h2><ul><li>At a zebra crossing, give way once a pedestrian has stepped onto it. Be ready to stop for people waiting.</li><li>Never park or overtake on the zig-zag lines.</li></ul>
@@ -208,6 +219,7 @@ body.touch #exam{bottom:74px}
   <button class="btn alt" id="bMenu2" type="button">Main menu</button>
 </div></div>
 
+<div id="theory" class="screen"><div class="card" id="thBody"></div></div>
 <div id="touch"></div>
 <div id="rotate"><div class="ph">📱</div><p><b>Please turn your device sideways</b><br>The simulator plays in landscape.</p></div>
 <script>
@@ -228,9 +240,10 @@ const leftN=d=>({x:d.y,y:-d.x});
 
 /* ---------------- WORLD ---------------- */
 const NODES={
- A:{x:400,y:300,type:'bend'},B:{x:1600,y:300,type:'mini'},C:{x:2800,y:300,type:'stop',main:'h'},D:{x:4000,y:300,type:'bend'},
- E:{x:400,y:1300,type:'giveway',main:'v'},F:{x:1600,y:1300,type:'lights'},G:{x:2800,y:1300,type:'roundabout',island:52,ring:40},H:{x:4000,y:1300,type:'giveway',main:'v'},
- I:{x:400,y:2300,type:'bend'},J:{x:1600,y:2300,type:'roundabout',island:62,ring:46},K:{x:2800,y:2300,type:'giveway',main:'h'},L:{x:4000,y:2300,type:'bend'},
+ A:{x:400,y:300,type:'bend'},B:{x:1600,y:300,type:'mini'},C:{x:2800,y:300,type:'stop',main:'h'},D:{x:4000,y:300,type:'giveway',main:'h'},
+ E:{x:400,y:1300,type:'giveway',main:'v'},F:{x:1600,y:1300,type:'lights'},G:{x:2800,y:1300,type:'roundabout',island:84,ring:60,lanes:2,big:'Hospital Roundabout (5 exits)'},H:{x:4000,y:1300,type:'roundabout',island:70,ring:58,lanes:2,big:'Moor Roundabout'},
+ I:{x:400,y:2300,type:'bend'},J:{x:1600,y:2300,type:'roundabout',island:80,ring:60,lanes:2,big:'London Road Roundabout'},K:{x:2800,y:2300,type:'roundabout',island:74,ring:60,lanes:2,big:'Mill Lane Interchange'},L:{x:4000,y:2300,type:'roundabout',island:46,ring:40},
+ M:{x:5200,y:1300,type:'mini'},N:{x:5200,y:2300,type:'bend'},Q:{x:5200,y:300,type:'bend'},
  P:{x:100,y:1300,type:'carpark'}
 };
 const NL=Object.keys(NODES).map(k=>{NODES[k].id=k;NODES[k].edges=[];return NODES[k]});
@@ -239,7 +252,8 @@ const ED=[
  ['P','E',10,'Test Centre Road',{noAI:1}],['E','F',30,'Church Road'],['F','G',40,'Ring Road'],['G','H',40,'Ring Road East'],
  ['I','J',70,'Bypass (dual carriageway)',{dual:1,nsl:1}],['J','K',70,'Bypass (dual carriageway)',{dual:1,nsl:1}],['K','L',70,'Bypass (dual carriageway)',{dual:1,nsl:1}],
  ['A','E',30,'Park Road',{z:[480]}],['E','I',40,'Park Road South'],['B','F',30,'Market Street'],['F','J',40,'London Road'],
- ['C','G',30,'Mill Lane'],['G','K',50,'Mill Lane South'],['D','H',60,'Moor Lane',{nsl:1}],['H','L',60,'Moor Lane South',{nsl:1}]
+ ['C','G',30,'Mill Lane'],['G','K',50,'Mill Lane South'],['D','H',60,'Moor Lane',{nsl:1}],['H','L',60,'Moor Lane South',{nsl:1}],
+ ['G','J',30,'Hospital Road'],['H','M',40,'Retail Park Way'],['M','N',30,'Canal Road'],['N','L',30,'Canal Street'],['D','Q',40,'Quarry Road'],['Q','M',30,'Quarry Lane']
 ];
 const EDGES=ED.map((d,i)=>{const a=NODES[d[0]],b=NODES[d[1]],o=d[4]||{};const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
  const e={id:i,a,b,limit:d[2],name:d[3],L,d:{x:dx/L,y:dy/L},dual:!!o.dual,nsl:!!o.nsl,noAI:!!o.noAI,school:!!o.school,zs:o.z||[]};
@@ -278,7 +292,7 @@ function buildPath(node,eIn,fromN,eOut,toN){
  const p3={x:node.x+dOut.x*h+nOut.x*eOut.off,y:node.y+dOut.y*h+nOut.y*eOut.off};
  const pts=[p0];const td=turnDir(fromN,node,toN);
  const ring=(node.type==='roundabout')||(node.type==='mini'&&td!=='left');
- if(ring){const R=node.laneR;const t0=Math.sqrt(Math.max(1,R*R-eIn.off*eIn.off)),t1=Math.sqrt(Math.max(1,R*R-eOut.off*eOut.off));
+ if(ring){let R=node.laneR;if(node.lanes===2){const dd=exitDelta(node,eIn,eOut);R=dd>3.9?node.island+node.ring*.3:node.island+node.ring*.72}const t0=Math.sqrt(Math.max(1,R*R-eIn.off*eIn.off)),t1=Math.sqrt(Math.max(1,R*R-eOut.off*eOut.off));
   const q0={x:node.x+nIn.x*eIn.off-dIn.x*t0,y:node.y+nIn.y*eIn.off-dIn.y*t0},q1={x:node.x+nOut.x*eOut.off+dOut.x*t1,y:node.y+nOut.y*eOut.off+dOut.y*t1};
   const a0=Math.atan2(q0.y-node.y,q0.x-node.x);let a1=Math.atan2(q1.y-node.y,q1.x-node.x);while(a1<=a0+.05)a1+=TAU;
   const b=Math.min(.45,(a1-a0)/3);const rp=a=>({x:node.x+Math.cos(a)*R,y:node.y+Math.sin(a)*R});
@@ -297,7 +311,7 @@ function lightState(n,axis){const t=(time+n.phase)%26;
 const deco=[];
 (function(){const roadNear=(x,y,m)=>{for(const n of NL){if(n.type==='carpark'){if(x>CP.x-m&&x<CP.x+CP.w+m&&y>CP.y-m&&y<CP.y+CP.h+m)return true;continue}if(Math.hypot(x-n.x,y-n.y)<n.h+m+10)return true}
  for(const e of EDGES){const rx=x-e.a.x,ry=y-e.a.y;const s=rx*e.d.x+ry*e.d.y;if(s<-m||s>e.L+m)continue;if(Math.abs(rx*e.d.y-ry*e.d.x)<e.hw+m)return true}return false};
- let tries=0;while(deco.length<420&&tries<9000){tries++;const x=rand(-650,4400),y=rand(-120,2700);
+ let tries=0;while(deco.length<520&&tries<9000){tries++;const x=rand(-650,5600),y=rand(-120,2700);
   const house=Math.random()<.45&&y<1900;const r=house?rand(26,42):rand(10,20);if(roadNear(x,y,house?r+22:r+12))continue;
   deco.push(house?{t:'h',x,y,w:r*1.5,hh:r,c:pick(['#b5563b','#8c5a3c','#6e6e78','#a0522d','#7d4b3a']),rot:Math.random()<.5?0:Math.PI/2}:{t:'t',x,y,r,c:pick(['#2f7d32','#3b8f3e','#276b2a'])})}})();
 
@@ -308,6 +322,7 @@ const P={};
 let faults=[],cool={};
 let legs=[],legIdx=0,target=null,route=null,navKey='';
 let ev={};
+let rbStats={n:0,clean:0};
 let opts={live:true,voice:true,sound:true,carView:false,view:'top'};
 let endTimer=-1,finished=false,testStart=0;
 const keys={};
@@ -427,6 +442,7 @@ function instrFor(step){const n=step.n,eIn=step.via,eOut=step.oe,fromN=other(eIn
  if((n.type==='giveway'||n.type==='stop')){if(eIn.axis!==n.main)return{t:`At the end of the road (${n.type==='stop'?'STOP':'GIVE WAY'} junction), ${tw}${onto}`,a};
   return td==='straight'?{t:`Continue straight ahead on ${eOut.name}`,a}:{t:`Take the next road on the ${td}${onto}`,a}}
  return{t:`${tw}${onto}`,a}}
+function rbTargets(n){const rbs=NL.filter(x=>x.type==='roundabout'||x.type==='mini');const out=[];let last=EDGES[3],guard=0;while(out.length<n&&guard++<400){const nd=pick(rbs);const e=pick(nd.edges.filter(e=>!e.noAI));if(e===last||out.includes(e))continue;out.push(e);last=e}return out}
 function pickTargets(n){const pool=EDGES.filter(e=>!e.noAI);const out=[];let last=EDGES[3];while(out.length<n){const e=pick(pool);if(e===last||out.includes(e))continue;out.push(e);last=e}return out}
 
 /* ---------------- MOBILE HELPERS ---------------- */
@@ -439,13 +455,13 @@ function startGame(m){mode=m;initAudio();goFullscreen();time=0;testStart=0;fault
  for(const k in keys)keys[k]=false;
  resetPlayer();spawnTraffic();
  parked=[];const tops=bays.filter(b=>b.top);targetBay=tops[3+Math.floor(Math.random()*7)];for(const b of bays){if(b===targetBay)continue;if(Math.random()<.55)parked.push({x:b.x+b.w/2,y:b.y+b.h/2,ang:b.top?(Math.random()<.5?Math.PI/2:-Math.PI/2):(Math.random()<.5?-Math.PI/2:Math.PI/2),v:0,color:pick(COLORS),len:34,wid:16})}
- legs=m==='test'?pickTargets(5).concat([EDGES[3]]):pickTargets(1);legIdx=0;target=legs[0];
+ rbStats={n:0,clean:0};legs=m==='test'?pickTargets(5).concat([EDGES[3]]):m==='rb'?rbTargets(6):pickTargets(1);legIdx=0;target=legs[0];
  ev={tell:false,show:{st:m==='test'?'pending':'idle'},pull:{st:'idle'},es:{st:'idle'},bay:{st:'idle'},drivingT:0};
- updCounts();$('modeLbl').textContent=m==='test'?'Mock driving test':'Practice drive';$('toasts').innerHTML='';
+ updCounts();$('modeLbl').textContent=m==='test'?'Mock driving test':m==='rb'?'Roundabout challenge':'Practice drive';$('toasts').innerHTML='';
  hideScreens();running=true;paused=false;navKey='';document.body.classList.add('playing');
  document.querySelectorAll('.tb.prac').forEach(b=>b.style.display=m==='practice'?'flex':'none');
  keepAwake();setTimeout(placeMini,50);
- if(m==='test')askTell();else examiner('Practice drive. Check your mirrors, then follow the sat-nav directions.'+(isTouch?' Use the buttons on the left to practise the exercises.':' Press 1 to 4 to practise the exercises.'),7)}
+ if(m==='test')askTell();else if(m==='rb')examiner('Roundabout challenge: six destinations, mostly through big two-lane roundabouts. Give way to the right, pick the correct lane and signal correctly.',8);else examiner('Practice drive. Check your mirrors, then follow the sat-nav directions.'+(isTouch?' Use the buttons on the left to practise the exercises.':' Press 1 to 4 to practise the exercises.'),7)}
 function hideScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'))}
 function show(id){hideScreens();$(id).classList.add('show')}
 
@@ -481,6 +497,8 @@ function endTest(reason){if(finished)return;finished=true;running=false;paused=f
  if(!faults.length)h+='<p>🎉 A clean sheet – no faults recorded. Excellent driving!</p>';
  else{h+='<h2>Marking sheet</h2><table><tr><th>Fault</th><th>D</th><th>S</th><th>X</th><th>How to improve</th></tr>';for(const c in byCat){h+=`<tr><td>${c}</td><td>${byCat[c].D||''}</td><td>${byCat[c].S||''}</td><td>${byCat[c].X||''}</td><td class="small">${TIPS[catBase(c)]||''}</td></tr>`}h+='</table>';
   h+='<h2>Every fault, in order</h2><table><tr><th>Time</th><th>Type</th><th>Details</th></tr>'+faults.map(f=>`<tr><td>${fmtT(f.t)}</td><td>${SEV[f.sev]}</td><td>${f.cat}: ${f.detail}</td></tr>`).join('')+'</table>'}
+ try{const k='ukds_best_'+mode;const prev=JSON.parse(localStorage.getItem(k)||'null');if(pass&&(!prev||d<prev.d))localStorage.setItem(k,JSON.stringify({d,date:new Date().toLocaleDateString('en-GB')}))}catch(e){}
+ $('bAgain').textContent=mode==='rb'?'Try the challenge again':'Take another test';$('bAgain').dataset.m=mode==='rb'?'rb':'test';
  $('resBody').innerHTML=h;show('results');say(pass?'Congratulations, you have passed.':'I’m sorry, you have not passed on this occasion.');
  try{wakeLock&&wakeLock.release();wakeLock=null}catch(e){}}
 const fmtT=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -509,7 +527,7 @@ function updatePlayer(){const up=keys.up,dn=keys.down;let acc=0;const sp=Math.ab
 
 function playerRules(){const sp=Math.abs(P.v),mph=sp/MPH;const loc=locate(P.x,P.y);
  if(loc.t==='node'){if(P.inNode!==loc.n){nodeEnter(loc.n);P.inNode=loc.n}const ni=P.nodeInfo;
-  if(ni&&ni.n===loc.n){const th=Math.atan2(P.y-loc.n.y,P.x-loc.n.x);if(ni.pth!=null)ni.sweep+=angDiff(th,ni.pth);ni.pth=th}
+  if(ni&&ni.n===loc.n){const th=Math.atan2(P.y-loc.n.y,P.x-loc.n.x);if(ni.pth!=null)ni.sweep+=angDiff(th,ni.pth);ni.pth=th;const rr=Math.hypot(P.x-loc.n.x,P.y-loc.n.y);if(rr<loc.n.h-4){ni.minR=Math.min(ni.minR,rr);ni.maxR=Math.max(ni.maxR,rr)}}
   P.offT=0;
   if(loc.n.type==='carpark'){if(mph>10.5){P.spdT+=dt;if(P.spdT>1.5)fault('D','Use of speed','Too fast in the car park. Keep to walking pace (limit 10 mph).','cpspd',12)}else P.spdT=0}
  }else if(loc.t==='edge'){if(P.inNode){nodeExit(P.inNode,loc.e);P.inNode=null}
@@ -539,7 +557,7 @@ function edgeRules(loc,sp,mph){const e=loc.e;const hd={x:Math.cos(P.ang),y:Math.
  P.curEdgeInfo={e,toN,distLine,dsign,latDir}}
 
 function nodeEnter(n){const e=P.lastEdge,mph=Math.abs(P.v)/MPH;const fromN=other(e,n);
- P.nodeInfo={n,eIn:e,t:time,ind:P.ind,sweep:0,pth:null,mph,onc:true};
+ P.nodeInfo={n,eIn:e,t:time,ind:P.ind,sweep:0,pth:null,mph,onc:true,minR:1e9,maxR:0,appLat:P.curEdgeInfo&&P.curEdgeInfo.e===e?P.curEdgeInfo.latDir:null};
  if(P.gear==='R'||n.type==='carpark')return;
  if(n.type==='lights'){const[st,ae]=lightState(n,e.axis);if(st==='r'||st==='ra')fault('S','Response to signs – traffic lights','You crossed the stop line on a red light.','red',5);else if(st==='a'&&ae>1.3)fault('D','Response to signs – traffic lights','You went through on amber when you had time to stop safely.','amber',5);
   P.nodeInfo.onc=oncomingClear(n,e,fromN,P)}
@@ -561,8 +579,13 @@ function nodeExit(n,eOut){const ni=P.nodeInfo;P.nodeInfo=null;if(!ni||ni.n!==n)r
   else if(d>3.9&&!Rappr)fault('D','Signals – necessary','Signal right on the approach when you’re turning right at a roundabout.','rsigR',4);
   else if(d>=2.3&&d<=3.9&&ni.ind==='R')fault('D','Signals – correctly','A right signal for straight on is misleading.','rsigS',4);
   if(d>=2.3&&P.lastActive.L<time-2.5&&P.ind!=='L')fault('D','Signals – necessary','Signal left after passing the exit before the one you want.','rsigExit',4);
-  mirF();}
- else{const td=turnDir(fromN,n,toN);
+    if(n.type==='roundabout'){rbStats.n++;if(eIn.dual&&ni.appLat!=null){if(d<2.3&&ni.appLat<34)fault('D','Positioning – lane choice','For the 1st exit (left), approach in the left-hand lane.','rlane1',4);else if(d>3.9&&ni.appLat>38)fault('D','Positioning – lane choice','To turn right at a roundabout, approach in the right-hand lane.','rlane2',4)}
+     if(n.lanes===2&&ni.maxR>0){const mid=n.island+n.ring/2;if(d<2.3&&ni.minR<mid-6)fault('D','Positioning – roundabout lanes','For the 1st exit, stay in the left (outer) lane all the way round.','rlane3',4);
+      else if(d>3.9&&ni.minR>mid+4)toast('I','Tip: on a big 2-lane roundabout, use the right (inner) lane when turning right, then move out to the left lane before your exit.',5000);
+      if(d>=2.3&&ni.maxR-ni.minR>n.ring*.55&&d<=3.9)fault('D','Positioning – roundabout lanes','You wandered across both lanes going straight ahead. Keep to one lane.','rlane4',4)}
+     if(!faults.some(f=>f.t>=ni.t-testStart-1&&/oundabout|Signals|lane/.test(f.cat)))rbStats.clean++}
+    mirF();}
+   else{const td=turnDir(fromN,n,toN);
   if(td!=='straight'){const want=td==='left'?'L':'R',opp=td==='left'?'R':'L';const ok=P.lastActive[want]>=ni.t-3.5;
    if(!ok){if(P.lastActive[opp]>=ni.t-3.5)fault('S','Signals – correctly','You signalled '+(opp==='L'?'left':'right')+' but turned '+td+'.','sigwrong',4);else fault('D','Signals – necessary','You turned '+td+' without signalling.','signec',4)}
    mirF();if(ni.mph>16)fault('D','Junctions – approach speed','You turned too fast.','tspeed',5);
@@ -591,6 +614,7 @@ function updateEvents(){const sp=Math.abs(P.v),mph=sp/MPH;const ci=P.curEdgeInfo
  if(ev.bay.st==='active'&&sp<.3&&P.stillT>2){const b=targetBay;const cx=b.x+b.w/2,cy=b.y+b.h/2;if(Math.abs(P.x-cx)<b.w/2+18&&Math.abs(P.y-cy)<b.h/2+18){ev.bay.st='done';evalBay()}}
  if(examT&&time>examT){$('exam').style.display='none';examT=0}}
 function legDone(){legIdx++;toast('I','✔ Destination reached: '+target.name);
+ if(mode==='rb'){if(legIdx>=legs.length){endTest('Roundabout challenge complete – '+rbStats.n+' roundabouts driven, '+rbStats.clean+' with no roundabout faults.');return}target=legs[legIdx];navKey='';return}
  if(mode==='practice'){target=pickTargets(1)[0];if(target===P.lastEdge)target=pickTargets(1)[0];legs=[target];legIdx=0;navKey='';return}
  target=legs[legIdx];navKey='';
  if(legIdx===2)ev.pull.st='queued';if(legIdx===3)ev.es.st='queued';
@@ -636,7 +660,7 @@ function updateHUD(){const mph=Math.abs(P.v)/MPH;$('spd').textContent=Math.round
  $('icM').classList.toggle('on',time-P.lastMirror<1.5);$('icL').classList.toggle('on',P.lights);$('icN').classList.toggle('on',P.demist);$('icU').classList.toggle('on',time<P.wash);
  if(isTouch){TB.lights&&TB.lights.classList.toggle('on',P.lights);TB.demist&&TB.demist.classList.toggle('on',P.demist);TB.wash&&TB.wash.classList.toggle('on',time<P.wash);TB.mir&&TB.mir.classList.toggle('on',time-P.lastMirror<1.2);
   TB.rev&&TB.rev.classList.toggle('on',P.gear==='R');TB.indL&&TB.indL.classList.toggle('on',P.ind==='L'&&blink);TB.indR&&TB.indR.classList.toggle('on',P.ind==='R'&&blink)}
- $('legLbl').textContent=mode==='test'?'Route '+Math.min(legIdx+1,legs.length)+' of '+legs.length:'Free practice';$('timeLbl').textContent='Time '+fmtT(time-testStart)}
+ $('legLbl').textContent=mode==='rb'?'Destination '+Math.min(legIdx+1,legs.length)+' of '+legs.length+' · Clean roundabouts '+rbStats.clean+'/'+rbStats.n:mode==='test'?'Route '+Math.min(legIdx+1,legs.length)+' of '+legs.length:'Free practice';$('timeLbl').textContent='Time '+fmtT(time-testStart)}
 
 /* ---------------- RENDER (2D) ---------------- */
 const TB={};let TL={leftW:0,rightW:0};
@@ -693,6 +717,7 @@ function draw(){if(opts.view==='fp'&&(running||finished)){draw3D();drawMini();re
    else if(e.axis!==n.main){if(n.type==='stop'){ln(2,[],5);txt('STOP',30);sign('stop')}else{ln(2,[8,6],3);ln(8,[8,6],3);drawTri(base.x-dIn.x*36+nn.x*e.off,base.y-dIn.y*36+nn.y*e.off,Math.atan2(dIn.y,dIn.x));sign('gw')}}}
   if(n.type==='roundabout'){ctx.fillStyle='#d8d8d0';ctx.beginPath();ctx.arc(n.x,n.y,n.island+3,0,TAU);ctx.fill();ctx.fillStyle='#4f9a3c';ctx.beginPath();ctx.arc(n.x,n.y,n.island,0,TAU);ctx.fill();
    ctx.fillStyle='#2e7d32';for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(n.x+Math.cos(k*1.3)*n.island*.45,n.y+Math.sin(k*1.3)*n.island*.45,9,0,TAU);ctx.fill()}
+   if(n.lanes===2){ctx.strokeStyle='rgba(242,242,242,.85)';ctx.lineWidth=2;ctx.setLineDash([14,12]);ctx.beginPath();ctx.arc(n.x,n.y,n.island+n.ring/2,0,TAU);ctx.stroke();ctx.setLineDash([]);if(n.big){ctx.save();ctx.translate(n.x,n.y);if(opts.carView)ctx.rotate(-camA);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(n.big,0,4);ctx.restore()}}
    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;for(let k=0;k<4;k++){const a0=k*TAU/4+.4;const r=n.laneR;ctx.beginPath();ctx.arc(n.x,n.y,r,a0,a0+.35);ctx.stroke();const ax=n.x+Math.cos(a0+.35)*r,ay=n.y+Math.sin(a0+.35)*r;const ta=a0+.35+Math.PI/2;ctx.beginPath();ctx.moveTo(ax+Math.cos(ta)*6,ay+Math.sin(ta)*6);ctx.lineTo(ax+Math.cos(ta+2.5)*6,ay+Math.sin(ta+2.5)*6);ctx.lineTo(ax+Math.cos(ta-2.5)*6,ay+Math.sin(ta-2.5)*6);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fill()}}
   if(n.type==='mini'){ctx.fillStyle='#f2f2f2';ctx.beginPath();ctx.arc(n.x,n.y,n.dot,0,TAU);ctx.fill()}}
  if(target&&target!==EDGES[3]){const e=target;const mx=e.a.x+e.d.x*e.L/2,my=e.a.y+e.d.y*e.L/2;ctx.strokeStyle='rgba(255,215,0,'+(.5+.3*Math.sin(time*4))+')';ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.beginPath();ctx.arc(mx,my,e.hw+30,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.font='26px sans-serif';ctx.textAlign='center';ctx.fillText('🏁',mx,my-e.hw-36)}
@@ -725,7 +750,7 @@ function drawCar(c,me){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.ang);ctx.f
  if(me&&P.lights){ctx.fillStyle='rgba(255,250,200,.35)';ctx.beginPath();ctx.moveTo(17,-6);ctx.lineTo(60,-16);ctx.lineTo(60,16);ctx.lineTo(17,6);ctx.fill()}
  ctx.restore()}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-function drawMini(){const w=mcv.width,h=mcv.height;mctx.setTransform(1,0,0,1,0,0);mctx.fillStyle='#22301e';mctx.fillRect(0,0,w,h);const sc=Math.min(w/5300,h/2900);mctx.translate(w/2-(1950)*sc,h/2-1300*sc);
+function drawMini(){const w=mcv.width,h=mcv.height;mctx.setTransform(1,0,0,1,0,0);mctx.fillStyle='#22301e';mctx.fillRect(0,0,w,h);const sc=Math.min(w/6200,h/2900);mctx.translate(w/2-(2450)*sc,h/2-1300*sc);
  mctx.lineCap='round';for(const e of EDGES){mctx.strokeStyle=e===target?'#ffd33d':e.dual?'#9ab':'#888';mctx.lineWidth=e.dual?7:4;mctx.beginPath();mctx.moveTo(e.a.x*sc,e.a.y*sc);mctx.lineTo(e.b.x*sc,e.b.y*sc);mctx.stroke()}
  if(route&&route.length){mctx.strokeStyle='#2f81f7';mctx.lineWidth=3;mctx.beginPath();mctx.moveTo(P.x*sc,P.y*sc);for(const st of route){mctx.lineTo(st.n.x*sc,st.n.y*sc)}const last=route[route.length-1];const e=last.oe;mctx.lineTo((e.a.x+e.b.x)/2*sc,(e.a.y+e.b.y)/2*sc);mctx.stroke()}
  mctx.fillStyle='#666';mctx.fillRect(CP.x*sc,CP.y*sc,CP.w*sc,CP.h*sc);
@@ -791,7 +816,7 @@ function scene(g,C,R,full){
   if(e.dual){dashes(36);dashes(-36)}else dashes(0);
   if(full)for(const o of[e.hw-4,-e.hw+4]){const p=W2(s0,o),q=W2(s1,o);quad(g,C,p.x,p.y,q.x,q.y,.7,'#d8d8d8')}}
  for(const n of vN){
-  if(n.type==='roundabout'){gpoly(g,C,circ(n.x,n.y,n.island+3,24),'#d8d8d0');gpoly(g,C,circ(n.x,n.y,n.island,24),'#4f9a3c')}
+  if(n.type==='roundabout'){if(full&&n.lanes===2){const r=n.island+n.ring/2;for(let k=0;k<28;k+=2){const a0=k/28*TAU,a1=(k+1)/28*TAU;quad(g,C,n.x+Math.cos(a0)*r,n.y+Math.sin(a0)*r,n.x+Math.cos(a1)*r,n.y+Math.sin(a1)*r,1,'#eee')}}gpoly(g,C,circ(n.x,n.y,n.island+3,24),'#d8d8d0');gpoly(g,C,circ(n.x,n.y,n.island,24),'#4f9a3c')}
   if(n.type==='mini')gpoly(g,C,circ(n.x,n.y,n.dot,16),'#eee');
   if(!full||n.type==='bend')continue;
   for(const e of n.edges){const fromN=other(e,n);const dIn=edgeDir(e,fromN),nn=leftN(dIn);const bx=n.x-dIn.x*n.h,by=n.y-dIn.y*n.h;const L0=e.dual?8:1,L1=e.hw-3;
@@ -934,7 +959,9 @@ $('bLearn').addEventListener('click',()=>show('learn'));$('bCtrl').addEventListe
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{if(running){show('pause')}else show('menu')}));
 $('bResume').addEventListener('click',()=>{if(isTouch&&innerHeight>innerWidth){toast('I','Turn your device sideways to keep driving.',2500);return}paused=false;hideScreens();initAudio();keepAwake()});$('bEnd').addEventListener('click',()=>endTest('Test ended early.'));
 const toMenu=()=>{running=false;finished=false;paused=false;releaseAll();document.body.classList.remove('playing');show('menu');try{speechSynthesis.cancel()}catch(e){}};$('bMenu').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);
-$('bAgain').addEventListener('click',()=>startGame('test'));
+$('bAgain').addEventListener('click',()=>startGame($('bAgain').dataset.m||'test'));
+$('bRb').addEventListener('click',()=>startGame('rb'));
+window.__show=show;
 for(const[id,k]of[['oLive','live'],['oVoice','voice'],['oSound','sound']])$(id).addEventListener('change',e=>{opts[k]=e.target.checked});
 $('oView').addEventListener('change',e=>setView(e.target.value));
 
@@ -942,6 +969,189 @@ resetPlayer();spawnTraffic();P.x=1600;P.y=1300;
 requestAnimationFrame(frame);
 window.__sim={step(sec){const n=Math.round(sec*60);for(let i=0;i<n;i++){dt=1/60;time+=dt;if(running)updatePlayer();for(const c of cars)updateCar(c);updatePeds();if(running){playerRules();updateEvents();updateNav()}}draw();if(running)updateHUD()},
  P,get cars(){return cars},startGame,keys,NODES,EDGES,get faults(){return faults},get ev(){return ev},action,setView,draw3D,TB,isTouch};
+})();
+</script>
+<script>
+'use strict';
+(function(){
+const QB=[
+// [topic, question, correct, [wrong x3], explanation]
+['Alertness','What should you do before making a U-turn?',"Look over your shoulder for a final check",['Give an arm signal as well as using your indicators','Signal so that other drivers can slow down','Select a higher gear than normal'],'Mirrors may not show everything. A final look over your shoulder covers the blind spot.'],
+['Alertness','You are driving at dusk. When should you switch your headlights on?',"Before it gets too dark to see clearly, so others can see you",['Only when street lights come on','Only when other drivers have theirs on','Only if you are driving on a motorway'],'Lights help others see you as much as they help you see.'],
+['Alertness','What is the main hazard of using a hands-free phone while driving?',"Your attention is distracted from the road",['It is illegal in all cases','The battery may run out','It makes the car use more fuel'],'Even hands-free calls take your attention away from driving. Find a safe place to stop.'],
+['Alertness','When may you use a hand-held mobile phone while driving?',"Only to call 999 or 112 in a genuine emergency when it is unsafe or impractical to stop",['When you are stopped in traffic','When driving below 20 mph','When the call is very short'],'Using a hand-held phone while driving is illegal, including in stationary traffic.'],
+['Alertness','You feel drowsy on a motorway. What should you do?',"Leave at the next exit and find a safe place to rest",['Stop on the hard shoulder for a sleep','Open a window and carry on','Drive faster to finish the journey sooner'],'Tiredness kills. Take a break, have a caffeine drink and a short nap at a services or safe place.'],
+['Alertness','How often should you take a break on a long journey?',"At least 15 minutes every two hours",['Every four hours','Only when you feel tired','Every 30 minutes'],'The Highway Code recommends a break of at least 15 minutes every two hours.'],
+['Alertness','Your view is blocked by parked vehicles at a junction. What should you do?',"Edge forward slowly until you can see clearly",['Pull out quickly','Sound your horn and pull out','Wait for someone to wave you out'],'Creep and peep: move forward slowly so you can see without stopping in the path of traffic.'],
+['Alertness','What should you check before you change lanes?',"Mirrors and blind spot",['Your speedometer','Your fuel gauge','Only your interior mirror'],'Use Mirrors – Signal – Position – Speed – Look and check the blind spot when appropriate.'],
+['Attitude','A vehicle is following you too closely. What should you do?',"Increase the gap to the vehicle in front",['Brake sharply to warn them','Speed up to get away','Wave them past'],'A larger gap in front gives you time to brake gently, reducing the risk to the driver behind.'],
+['Attitude','What does the hierarchy of road users mean?',"Those who can do the greatest harm have the greatest responsibility to reduce danger",['Cars always have priority over cyclists','Pedestrians must always give way to vehicles','Larger vehicles always have right of way'],'Introduced in the 2022 Highway Code: drivers have more responsibility than cyclists and pedestrians.'],
+['Attitude','At a junction, a pedestrian is waiting to cross the road you are turning into. What should you do?',"Give way to them",['Sound your horn and turn','Carry on – you have priority','Flash your lights and turn quickly'],'Since 2022 you should give way to pedestrians crossing or waiting to cross a road you are turning into.'],
+['Attitude','When should you flash your headlights at other road users?',"Only to let them know you are there",['To give way to them','To show you are annoyed','To tell them to go'],'Flashing headlights only means "I am here". Never use it to signal other messages.'],
+['Attitude','A long, heavily loaded lorry is overtaking you slowly. What should you do?',"Ease off slightly to let it pass",['Speed up','Move to the right','Brake hard'],'Dropping back a little lets it complete the overtake safely.'],
+['Attitude','An ambulance with flashing blue lights is behind you. What should you do?',"Pull over when it is safe and legal to let it pass",['Brake sharply and stop where you are','Drive through a red light to get out of the way','Mount the pavement immediately'],'Help it pass, but do not break the law or put others at risk.'],
+['Attitude','Why should you not tailgate?',"You will not have enough room to stop safely",['It uses more fuel','It is only a problem at night','It damages your brakes'],'Keep at least a two-second gap in good conditions.'],
+['Attitude','When can you sound your horn while the car is moving?',"To warn others of your presence",['To show annoyance','To greet a friend','To get a car to move out of the way'],'Never use it aggressively. Do not use it in a built-up area between 11.30 pm and 7 am unless another road user poses a danger.'],
+['Safety and your vehicle','What is the minimum legal tread depth for car tyres?',"1.6 mm",['1 mm','2.5 mm','3 mm'],'1.6 mm across the central three-quarters of the tread, around the whole tyre.'],
+['Safety and your vehicle','When should you check your tyre pressures?',"When the tyres are cold",['After a long journey','When they are hot','Only at an MOT'],'Warm tyres give a falsely high reading.'],
+['Safety and your vehicle','What does the ABS warning light staying on mean?',"There may be a fault with the anti-lock braking system",['The handbrake is on','The brakes are fully working','You need fuel'],'Get it checked as soon as possible.'],
+['Safety and your vehicle','Why should a head restraint be properly adjusted?',"To reduce the risk of neck injury in a collision",['To make driving more comfortable','To help you see behind','To keep you awake'],'The rigid part should be at least as high as the eyes or top of the ears.'],
+['Safety and your vehicle','What does a catalytic converter reduce?',"Harmful exhaust gases",['Fuel consumption','Engine noise','Tyre wear'],'It converts harmful exhaust gases into less harmful ones.'],
+['Safety and your vehicle','Who is responsible for making sure a child under 14 wears a seat belt in a car?',"The driver",['The child','The parent, even if not in the car','The front-seat passenger'],'The driver is legally responsible for passengers under 14.'],
+['Safety and your vehicle','When should you use your hazard warning lights while driving?',"On a motorway or unrestricted dual carriageway to warn of a hazard ahead",['When parking on double yellow lines','When towing','To thank another driver'],'Use them briefly to warn drivers behind of a hazard or queue ahead.'],
+['Safety and your vehicle','Which of these will reduce fuel consumption?',"Planning ahead and avoiding harsh acceleration and braking",['Driving in lower gears','Carrying an empty roof box','Under-inflated tyres'],'Smooth, planned driving saves fuel and reduces emissions.'],
+['Safety and your vehicle','A rear-facing baby seat is fitted in the front passenger seat. What must you do?',"Make sure the front passenger airbag is switched off",['Make sure the airbag is switched on','Move the seat fully forward','Nothing extra'],'An active airbag can seriously injure a baby in a rear-facing seat.'],
+['Safety margins','What is the typical overall stopping distance at 30 mph?',"23 metres (75 feet)",['12 metres','36 metres','53 metres'],'Thinking distance 9 m + braking distance 14 m.'],
+['Safety margins','What is the typical overall stopping distance at 70 mph?',"96 metres (315 feet)",['53 metres','73 metres','120 metres'],'About 24 car lengths in good, dry conditions.'],
+['Safety margins','How much can stopping distances increase on icy roads?',"Up to ten times",['Two times','Three times','Five times'],'Braking distances can be up to ten times longer on ice.'],
+['Safety margins','How much longer can stopping distances be on wet roads?',"At least double",['They are the same','About 10% longer','Ten times'],'Allow at least a four-second gap in the wet.'],
+['Safety margins','What is the minimum gap you should keep behind the vehicle in front on a dry road?',"Two seconds",['One second','One car length','Five metres'],'Use a fixed point and say "Only a fool breaks the two-second rule".'],
+['Safety margins','Your car starts to aquaplane. What should you do?',"Ease off the accelerator gently and do not brake or steer suddenly",['Brake firmly','Steer sharply','Accelerate'],'Let the tyres regain grip by slowing gently.'],
+['Safety margins','When driving in fog, when may you use rear fog lights?',"When visibility is seriously reduced, generally under 100 metres",['Whenever it is dark','When it is raining lightly','Only on motorways'],'Switch them off when visibility improves so you do not dazzle others.'],
+['Safety margins','You are driving down a steep hill. Why should you select a lower gear?',"To help control your speed",['To save fuel','To make the engine quieter','To stop the car rolling back'],'Engine braking reduces reliance on the footbrake and helps prevent brake fade.'],
+['Safety margins','In snow, how should you move off?',"Use the highest gear you can and gentle acceleration",['Use first gear and lots of revs','Release the clutch quickly','Use the handbrake to stop wheelspin'],'Gentle use of the controls helps avoid wheelspin.'],
+['Hazard awareness','What does the "two-second rule" help you to judge?',"A safe following distance",['Your reaction time at junctions','How long to signal for','When to overtake'],'Two seconds in the dry; at least four in the wet.'],
+['Hazard awareness','A ball bounces into the road ahead. What should you do?',"Slow down and be ready to stop for a child",['Sound your horn and carry on','Drive round the ball quickly','Speed up'],'A ball is often followed by a child.'],
+['Hazard awareness','You see a bus stopped at a bus stop ahead. What should you be prepared for?',"Pedestrians crossing from in front of the bus, and the bus pulling out",['The bus to reverse','Nothing – buses always wait','Cyclists overtaking you'],'Give way to buses signalling to pull out when it is safe.'],
+['Hazard awareness','What does the legal alcohol limit in England and Wales allow per 100 ml of breath?',"35 micrograms",['22 micrograms','50 micrograms','80 micrograms'],'In Scotland the limit is lower: 22 micrograms per 100 ml of breath.'],
+['Hazard awareness','You have taken medicine that may make you drowsy. What should you do?',"Check with your doctor or pharmacist and do not drive if it affects you",['Drive only short distances','Drink coffee and drive','Drive only at night'],'It is illegal to drive if your driving is impaired by drugs, including some medicines.'],
+['Hazard awareness','You are approaching a school with zig-zag lines and a 20 mph limit. Why must you take extra care?',"Children may run into the road without looking",['The road surface is slippery','Buses always stop here','Lorries are not allowed'],'Never stop or park on school zig-zag lines.'],
+['Hazard awareness','A cyclist ahead looks over their shoulder. What are they likely to do?',"Move out or turn right",['Stop suddenly','Get off their bike','Speed up'],'A shoulder check often means the cyclist is about to change position.'],
+['Hazard awareness','Why should you take extra care when passing parked cars?',"People may step out or doors may open",['They may be blocking a junction','They may be about to sound their horn','They might be in a bus lane'],'Leave room for a door opening – about a door width where possible.'],
+['Vulnerable road users','What is the minimum space the Highway Code suggests when overtaking a cyclist at speeds up to 30 mph?',"At least 1.5 metres",['At least 0.5 metres','At least 1 metre','At least 3 metres'],'Give more space at higher speeds and in bad weather.'],
+['Vulnerable road users','How should you pass horse riders?',"At no more than 10 mph and with at least 2 metres of space",['Quickly with a wide gap','Sounding your horn to warn them','At 20 mph with 1 metre of space'],'Pass slowly and wide; do not rev the engine or sound the horn.'],
+['Vulnerable road users','A pedestrian with a white stick with a red band is waiting to cross. What does this mean?',"They are deaf and blind",['They are partially sighted only','They are a learner guide','They have a hearing problem only'],'A white stick with a red band indicates someone who is deafblind.'],
+['Vulnerable road users','At a puffin crossing, what controls the lights?',"Sensors that detect pedestrians on the crossing",['A timer only','The traffic police','Flashing amber'],'Puffin crossings have no flashing amber phase.'],
+['Vulnerable road users','What is the flashing amber light at a pelican crossing telling you?',"Give way to pedestrians on the crossing, then go if it is clear",['Stop and wait for green','Speed up','The lights are faulty'],'You may go if no pedestrians are on the crossing.'],
+['Vulnerable road users','Which crossing can cyclists ride across as well as pedestrians?',"Toucan crossing",['Zebra crossing','Pelican crossing','Pegasus crossing'],'"Two can" cross: pedestrians and cyclists.'],
+['Vulnerable road users','What is a Pegasus (equestrian) crossing for?',"Horse riders as well as pedestrians",['Buses only','Trams','Cyclists only'],'It has higher-mounted push buttons for riders.'],
+['Vulnerable road users','You are turning left at a junction and a cyclist is alongside you on your left. What should you do?',"Wait behind and let them go first",['Overtake and turn quickly','Sound your horn','Turn in front of them if you signalled first'],'Do not cut across cyclists going ahead when turning left.'],
+['Vulnerable road users','What is an advanced stop line at traffic lights for?',"To let cyclists wait in front of other traffic",['For buses to wait in','To mark the end of a cycle lane','For pedestrians to wait in'],'Do not enter the cycle box when the light is red unless you crossed the first line before it turned.'],
+['Vulnerable road users','Elderly pedestrians are crossing slowly at a junction. What should you do?',"Be patient and allow them to cross in their own time",['Sound your horn','Rev your engine','Edge forward to hurry them'],'Older people may need more time and may not judge your speed well.'],
+['Other types of vehicle','Why should you leave extra room when following a large vehicle?',"So you can see further ahead and the driver can see you",['So it can reverse','To avoid its exhaust','Because it brakes faster'],'Staying back lets you see past and stay in its mirrors.'],
+['Other types of vehicle','A long vehicle is turning left at a junction and has moved out to the right first. What should you do?',"Hold back and do not try to pass on the left",['Pass on the left quickly','Sound your horn','Drive alongside it'],'Long vehicles may need to swing out to turn.'],
+['Other types of vehicle','Trams can be particularly dangerous because they:',"Are silent and cannot steer to avoid you",['Travel very slowly','Always stop at junctions','Use the hard shoulder'],'Be extra careful near tram lines and tram stops.'],
+['Other types of vehicle','What should you do when overtaking a motorcyclist in strong winds?',"Allow extra room",['Pass closely so they can see you','Sound your horn','Flash your lights'],'Strong side winds can blow riders off course.'],
+['Vehicle handling','When may you drive over a footpath?',"To get into a property",['To overtake','To avoid a traffic queue','When parking for a short time'],'You may only cross a pavement to get into or out of a property.'],
+['Vehicle handling','What should you do after driving through a ford or deep water?',"Test your brakes gently",['Accelerate hard to dry the engine','Switch on your fog lights','Check your tyre pressures'],'Wet brakes may not work well until dried.'],
+['Vehicle handling','When is coasting (driving with the clutch down or in neutral) wrong?',"It reduces your control of the car",['It increases tyre wear','It uses more fuel','It is only wrong on motorways'],'You lose engine braking and steering control is reduced.'],
+['Vehicle handling','What is the main purpose of road humps?',"To slow traffic down",['To help drainage','To stop parking','To mark a cycle lane'],'Keep to a low speed and do not overtake in traffic-calmed areas.'],
+['Vehicle handling','You are on a narrow single-track road. Where should you pull in to let oncoming traffic pass?',"Into a passing place on your left, or wait opposite one on your right",['Into a field gateway','Onto the verge on the right','Reverse to the nearest junction'],'Never park in a passing place.'],
+['Motorway rules','Which vehicles are NOT allowed on motorways?',"Learner car drivers without an approved instructor in a dual-controlled car, and mopeds",['Coaches','Vans','Motorcycles over 125cc'],'Learners may drive on motorways only with an approved driving instructor in a car with dual controls.'],
+['Motorway rules','What is the national speed limit for cars on a motorway?',"70 mph",['60 mph','80 mph','50 mph'],'Unless signs show a lower limit.'],
+['Motorway rules','Which lane should you normally use on a three-lane motorway?',"The left-hand lane",['The middle lane','The right-hand lane','Any lane'],'Keep left unless overtaking; move back when safe.'],
+['Motorway rules','What does a red cross (X) above a lane on a smart motorway mean?',"Do not use that lane",['Use that lane only to overtake','The speed limit has ended','Lane is for buses only'],'Driving in a red X lane is an offence.'],
+['Motorway rules','What colour are the reflective studs between the left lane and the hard shoulder?',"Red",['White','Green','Amber'],'Amber studs mark the central reservation edge; green mark slip roads.'],
+['Motorway rules','What colour are the studs between the right-hand lane and the central reservation?',"Amber",['Red','White','Green'],'Remember: red on the left (hard shoulder), amber on the right.'],
+['Motorway rules','Your car breaks down on a motorway hard shoulder. Where should you wait?',"Behind the safety barrier, away from traffic, if it is safe",['In your car with the belt on','On the hard shoulder behind the car','In front of the car to flag help'],'If you cannot leave the car safely, stay in it with your seat belt on and hazard lights on, and call 999.'],
+['Motorway rules','How should you join a motorway?',"Give way to traffic already on the motorway and match its speed",['Stop at the end of the slip road','Expect traffic to move over for you','Join at 40 mph'],'Use the slip road to build speed and merge into a safe gap.'],
+['Motorway rules','When can you stop on a motorway?',"In an emergency, when told to by police or signals, or in a traffic jam",['To use a mobile phone','To read a map','To pick up a hitchhiker'],'Never stop on the hard shoulder for non-emergencies.'],
+['Rules of the road','What is the national speed limit for cars on a single carriageway?',"60 mph",['50 mph','70 mph','40 mph'],'Unless signs show otherwise.'],
+['Rules of the road','What is the national speed limit for cars on a dual carriageway?',"70 mph",['60 mph','50 mph','80 mph'],'Unless signs show otherwise.'],
+['Rules of the road','What is the usual speed limit in a built-up area with street lights (in England)?',"30 mph, unless signs show otherwise",['20 mph','40 mph','50 mph'],'In Wales, the default on most restricted roads is 20 mph.'],
+['Rules of the road','At a roundabout, who normally has priority?',"Traffic already on the roundabout coming from your right",['Traffic joining from your left','The largest vehicle','Whoever arrives first'],'Give way to traffic from the right unless signs or markings show otherwise.'],
+['Rules of the road','You want to take the first exit (left) at a roundabout. What should you normally do?',"Signal left on the approach, keep left and keep signalling left as you leave",['Signal right','Use no signal','Use the right-hand lane'],'Highway Code rule 186.'],
+['Rules of the road','You want to turn right at a roundabout. What should you normally do?',"Signal right, approach in the right-hand lane, then signal left after passing the exit before yours",['Signal left on approach','Use the left-hand lane and no signal','Signal right all the way off the roundabout'],'Keep to the right on the roundabout until you need to change lanes to exit.'],
+['Rules of the road','Going straight ahead at a roundabout, when should you signal?',"Signal left after you pass the exit before the one you want",['Signal right on the approach','Signal left on the approach','Never signal'],'Usually no signal on approach, then signal left to exit.'],
+['Rules of the road','What should you do at a mini-roundabout?',"Give way to traffic from the right and go round the central marking",['Drive straight over the centre','Use it like a crossroads','Give way to traffic from the left'],'Avoid driving over the painted circle unless your vehicle is too large.'],
+['Rules of the road','What must you do at a STOP sign?',"Stop at the line, even if the road is clear",['Slow down and go if it is clear','Stop only if traffic is coming','Sound your horn'],'Wheels must stop at the solid white line.'],
+['Rules of the road','What does a double broken white line across your lane at a junction mean?',"Give way to traffic on the major road",['Stop at all times','No entry','Bus stop'],'Usually used with a GIVE WAY sign or a triangle marking.'],
+['Rules of the road','When may you enter a yellow box junction?',"When your exit is clear, or to turn right while waiting for oncoming traffic",['Whenever the lights are green','When following a bus','Never'],'Do not enter unless your exit road is clear.'],
+['Rules of the road','When may you overtake on the left?',"When the vehicle in front is signalling to turn right and there is room",['Whenever traffic is slow','On a motorway at any time','When the driver in front is driving slowly'],'Also in slow-moving queues where the left lane is moving faster.'],
+['Rules of the road','Where should you NOT park?',"Within 10 metres of a junction",['On the left in a quiet residential road','In a marked parking bay','Opposite a driveway on a wide road'],'Parking near junctions blocks the view of other road users.'],
+['Rules of the road','At night, what must you do when parking on a road with a speed limit over 30 mph?',"Keep parking lights on",['Leave hazard lights on','Leave dipped headlights on','Nothing'],'On roads with limits of 30 mph or less, you may park without lights if you park facing the direction of traffic and follow the other rules.'],
+['Rules of the road','A traffic light shows red and amber together. What does it mean?',"Stop – do not go until green shows",['Go if the way is clear','Prepare to stop','Go immediately'],'UK sequence: red, red + amber, green, amber, red.'],
+['Rules of the road','The traffic light turns amber as you approach. What should you do?',"Stop, unless you have crossed the stop line or are so close that stopping might cause a crash",['Accelerate to get through','Always stop immediately','Sound your horn and go'],'Amber means stop.'],
+['Rules of the road','When should you use your right indicator when going round a roundabout to take the third exit (right)?',"On the approach and while on the roundabout until you pass the exit before yours",['Only when leaving','Never','Only when there is traffic'],'Then change to a left signal to exit.'],
+['Road and traffic signs','What does a red circle sign usually mean?',"It gives an order (something you must not do)",['It gives a warning','It gives information','It shows a direction'],'Circles give orders; triangles warn; rectangles inform.'],
+['Road and traffic signs','What does a triangle sign usually mean?',"A warning",['An order','Information only','A motorway direction'],'Most warning signs are red-edged triangles.'],
+['Road and traffic signs','What does a blue circle sign usually mean?',"A positive (mandatory) instruction",['A warning','No entry','A tourist sign'],'For example "turn left ahead" or "mini-roundabout".'],
+['Road and traffic signs','What does the national speed limit sign look like?',"A white circle with a black diagonal stripe",['A red circle with 60','A blue circle with a white stripe','A white triangle'],'It means the national limit for the type of road and vehicle applies.'],
+['Road and traffic signs','What does a solid white line along the centre of the road on your side mean?',"You must not cross or straddle it except in limited situations",['You may cross to overtake','It marks a bus lane','It means no parking'],'Exceptions include entering a side road, or passing a stationary vehicle or a cyclist, horse or road maintenance vehicle going at 10 mph or less.'],
+['Road and traffic signs','What do double yellow lines along the edge of the road mean?',"No waiting at any time",['No waiting during the day','Loading only','Parking for permit holders'],'Unless signs show seasonal restrictions.'],
+['Road and traffic signs','What do red routes with double red lines mean?',"No stopping at any time",['No parking at weekends','Buses only','Loading only'],'Used on busy urban routes such as in London.'],
+['Road and traffic signs','What does a sign with a car and motorcycle in a red circle mean?',"No motor vehicles",['No overtaking','Motorway','Car park'],'It prohibits motor vehicles.'],
+['Road and traffic signs','What does an inverted red triangle (point down) sign mean?',"Give way",['Stop','Warning','No entry'],'The give way sign is the only inverted triangle.'],
+['Road and traffic signs','What does an octagonal (8-sided) red sign mean?',"STOP",['No entry','Give way','Road closed'],'The STOP sign is the only octagon.'],
+['Road and traffic signs','What colour are direction signs on motorways?',"Blue",['Green','White','Brown'],'Primary routes are green, local routes white and tourist signs brown.'],
+['Road and traffic signs','What colour are direction signs on primary routes?',"Green with white and yellow text",['Blue','Brown','Red'],'Motorways use blue signs.'],
+['Road and traffic signs','White zig-zag lines near a pedestrian crossing mean:',"No parking, waiting or overtaking the leading vehicle",['A cycle lane','Loading allowed','School entrance'],'They mark the approach to a crossing.'],
+['Documents','How long is a new driver\'s probationary period after passing the test?',"Two years",['One year','Three years','Five years'],'Six or more penalty points in this period means your licence is revoked.'],
+['Documents','How many penalty points within two years of passing will cause a new driver\'s licence to be revoked?',"6",['3','9','12'],'You would need to reapply for a provisional licence and retake both tests.'],
+['Documents','When is a car first due an MOT in Great Britain?',"When it is three years old",['One year old','Five years old','Ten years old'],'Then every year after that.'],
+['Documents','What is the minimum level of insurance cover you need by law to drive on public roads?',"Third party",['Comprehensive','Fully comprehensive with breakdown','Third party, fire and theft'],'Third party covers injury or damage to others.'],
+['Documents','What must a learner driver have when driving?',"A provisional licence, L plates, insurance and a qualified supervisor",['A full licence','Only L plates','An MOT certificate for the driver'],'A supervisor must be at least 21 and have held a full licence for 3 years.'],
+['Documents','What is the minimum age to supervise a learner driver in a car?',"21",['18','25','30'],'They must also have held a full licence for that type of vehicle for at least 3 years.'],
+['Documents','You change your address. Who must you tell about your driving licence?',"The DVLA",['The police','Your local council','The MOT centre'],'Update your licence free of charge.'],
+['Incidents','At an incident, what should you do first if you are first to arrive?',"Warn other traffic, for example with hazard lights",['Move the injured people','Give drinks to casualties','Remove helmets from motorcyclists'],'Make the scene safe, then call the emergency services.'],
+['Incidents','Should you remove a motorcyclist\'s helmet after a crash?',"No, unless it is essential to keep them alive",['Yes, always','Yes, to help them breathe','Only if they ask'],'Removing a helmet could make a neck injury worse.'],
+['Incidents','A casualty is bleeding heavily from a wound. What should you do?',"Apply firm pressure to the wound",['Give them a drink','Wait for the ambulance without touching them','Make them walk around'],'Use something clean if possible.'],
+['Incidents','How deep should chest compressions be for an adult during CPR?',"5 to 6 cm",['1 to 2 cm','10 cm','About 15 cm'],'At a rate of 100 to 120 compressions per minute.'],
+['Incidents','You are involved in a collision and someone is injured. What must you do?',"Stop, and report it to the police as soon as possible and within 24 hours if you do not give your insurance details at the scene",['Drive on if you are in a hurry','Only tell your insurer','Report it within 7 days'],'If there is injury, you must also produce your insurance certificate.'],
+['Incidents','At a level crossing, the amber light comes on and the alarm sounds. What should you do?',"Stop, unless you have already crossed the white line",['Speed up across','Zig-zag around the barriers','Reverse'],'Keep waiting if the lights keep flashing after a train passes – another may be coming.'],
+['Incidents','Your car stalls on a level crossing and the alarm sounds. What should you do first?',"Get everyone out and clear of the crossing",['Try to restart the engine','Push the car off','Phone the signal operator first'],'Then use the railway phone to tell the signal operator.'],
+['Vehicle loading','Who is responsible for making sure a vehicle is not overloaded?',"The driver",['The owner of the goods','The person who loaded it','The licensing authority'],'Overloading affects braking and handling.'],
+['Vehicle loading','When towing a trailer, what can you do to help prevent snaking?',"Ease off the accelerator slowly to reduce speed",['Accelerate hard','Brake hard','Steer sharply'],'Load the trailer correctly with heavier items low and over the axle.'],
+['Vehicle loading','What could happen if you carry a heavy load on a roof rack?',"The car becomes less stable",['Steering becomes lighter','Fuel consumption improves','Braking distance gets shorter'],'Adjust tyre pressures and drive more carefully.'],
+];
+
+const $=id=>document.getElementById(id);
+const TOP=[...new Set(QB.map(q=>q[0]))];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let T=null,timer=null;
+const box=()=>$('thBody');
+function open(){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('show'));$('theory').classList.add('show');$('theory').scrollTop=0}
+function back(){clearInterval(timer);timer=null;T=null;document.querySelectorAll('.screen').forEach(x=>x.classList.remove('show'));$('menu').classList.add('show')}
+function best(){try{return JSON.parse(localStorage.getItem('ukds_theory_best')||'null')}catch(e){return null}}
+function home(){open();const b=best();
+ let h='<h1>📝 Theory test practice</h1><div class="sub">'+QB.length+' multiple-choice questions across '+TOP.length+' topics. Questions are original practice questions based on the Highway Code – not official DVSA questions.</div>';
+ h+='<button class="btn green" type="button" data-a="mock">Mock theory test – 50 questions, 57 minutes</button>';
+ h+='<div class="small" style="margin:4px 0 12px">Pass mark in the real test: 43 out of 50.'+(b?' Your best: <b>'+b.s+'/50</b> ('+esc(b.date)+')':'')+'</div>';
+ h+='<h2>Practise by topic (instant feedback)</h2>';
+ h+='<button class="btn" type="button" data-a="topic" data-t="">All topics (random 20)</button>';
+ for(const t of TOP){const n=QB.filter(q=>q[0]===t).length;h+='<button class="btn alt" type="button" data-a="topic" data-t="'+esc(t)+'">'+esc(t)+' ('+n+')</button>'}
+ h+='<h2>Hazard perception</h2><div class="small" style="font-size:14px">The real theory test also has a hazard perception part (14 video clips, pass mark 44/75). Practise spotting hazards in the driving simulator: pedestrians at crossings, cars pulling out and changing traffic lights.</div>';
+ h+='<div style="margin-top:14px"><button class="btn alt" type="button" data-a="back">Back to menu</button></div>';
+ box().innerHTML=h}
+function start(kind,topic){let pool=topic?QB.filter(q=>q[0]===topic):QB;pool=shuf(pool);const n=kind==='mock'?Math.min(50,pool.length):kind==='topic'&&!topic?20:pool.length;
+ T={kind,topic,qs:pool.slice(0,n).map(q=>({q,opts:shuf([q[2]].concat(q[3])),ans:null,flag:false})),i:0,end:kind==='mock'?Date.now()+57*60000:0,done:false};
+ clearInterval(timer);if(T.end)timer=setInterval(tick,1000);render()}
+function tick(){if(!T||!T.end)return;const el=$('thTime');const left=Math.max(0,T.end-Date.now());if(el)el.textContent='⏱ '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');if(left<=0)finish()}
+function render(){open();const q=T.qs[T.i],mock=T.kind==='mock';const answered=T.qs.filter(x=>x.ans!=null).length;
+ let h='<div class="top"><span>'+(mock?'Mock theory test':esc(T.topic||'All topics'))+' · Question '+(T.i+1)+' of '+T.qs.length+'</span><span id="thTime" aria-live="off"></span><span>'+(mock?answered+' answered':'Score '+T.qs.filter(x=>x.ans===x.q[2]).length)+'</span></div>';
+ h+='<div class="bar"><i style="width:'+((T.i+1)/T.qs.length*100)+'%"></i></div><div class="small">'+esc(q.q[0])+'</div><div class="tq">'+esc(q.q[1])+'</div>';
+ const reveal=!mock&&q.ans!=null;
+ q.opts.forEach((o,k)=>{let c='opt';if(reveal){if(o===q.q[2])c+=' ok';else if(o===q.ans)c+=' bad'}else if(mock&&q.ans===o)c+=' on';h+='<button type="button" class="'+c+'" data-a="ans" data-k="'+k+'"'+(reveal?' disabled':'')+(mock&&q.ans===o?' style="border-color:#ffd33d;background:#3a4a6a"':'')+'>'+String.fromCharCode(65+k)+'. '+esc(o)+'</button>'});
+ if(reveal)h+='<div class="exp" aria-live="polite"><b>'+(q.ans===q.q[2]?'✔ Correct.':'✘ Not quite. Answer: '+esc(q.q[2])+'.')+'</b><br>'+esc(q.q[4])+'</div>';
+ h+='<div style="margin-top:10px">';
+ if(T.i>0)h+='<button class="btn alt" type="button" data-a="prev">◀ Previous</button>';
+ if(T.i<T.qs.length-1)h+='<button class="btn" type="button" data-a="next">Next ▶</button>';
+ if(mock)h+='<button class="btn alt flag" type="button" data-a="flag">'+(q.flag?'🚩 Flagged':'Flag for review')+'</button>';
+ h+='<button class="btn '+(T.i===T.qs.length-1?'green':'alt')+'" type="button" data-a="finish">'+(mock?'Finish test':'Finish')+'</button><button class="btn alt" type="button" data-a="quit">Quit</button></div>';
+ if(mock){h+='<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">';T.qs.forEach((x,k)=>{h+='<button type="button" data-a="go" data-k="'+k+'" aria-label="Question '+(k+1)+'" style="width:34px;height:30px;border-radius:6px;border:'+(k===T.i?'2px solid #ffd33d':'1px solid #3b4556')+';background:'+(x.flag?'#d9822b':x.ans!=null?'#1f6feb':'#2a313d')+';color:#fff;font-size:12px">'+(k+1)+'</button>'});h+='</div>'}
+ box().innerHTML=h;tick()}
+function finish(){if(!T||T.done)return;T.done=true;clearInterval(timer);timer=null;open();const n=T.qs.length,s=T.qs.filter(x=>x.ans===x.q[2]).length,mock=T.kind==='mock';
+ const need=mock?43:Math.ceil(n*.86),pass=s>=need;
+ if(mock){try{const b=best();if(!b||s>b.s)localStorage.setItem('ukds_theory_best',JSON.stringify({s,date:new Date().toLocaleDateString('en-GB')}))}catch(e){}}
+ const by={};for(const x of T.qs){const t=x.q[0];by[t]=by[t]||{c:0,n:0};by[t].n++;if(x.ans===x.q[2])by[t].c++}
+ let h='<h1>Theory results</h1><div class="result '+(pass?'pass':'fail')+'">'+s+' / '+n+'</div><div class="sub">'+(mock?(pass?'PASS – you reached the pass mark of 43.':'Not a pass this time – the pass mark is 43 out of 50.'):(pass?'Great work!':'Keep practising – aim for at least '+need+'.'))+'</div>';
+ h+='<h2>By topic</h2><table><tr><th>Topic</th><th>Score</th></tr>'+Object.keys(by).map(t=>'<tr><td>'+esc(t)+'</td><td>'+by[t].c+' / '+by[t].n+'</td></tr>').join('')+'</table>';
+ const wrong=T.qs.filter(x=>x.ans!==x.q[2]);
+ if(wrong.length){h+='<h2>Review the ones you missed</h2>'+wrong.map(x=>'<div class="exp"><b>'+esc(x.q[1])+'</b><br>Your answer: '+(x.ans?esc(x.ans):'<i>not answered</i>')+'<br>Correct: <b>'+esc(x.q[2])+'</b><br><span class="small">'+esc(x.q[4])+'</span></div>').join('')}
+ h+='<button class="btn green" type="button" data-a="again">Try again</button><button class="btn alt" type="button" data-a="home">Theory menu</button><button class="btn alt" type="button" data-a="back">Main menu</button>';
+ box().innerHTML=h}
+$('thBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(a==='mock')start('mock');else if(a==='topic')start('topic',b.dataset.t||null);else if(a==='back')back();else if(a==='home'){T=null;home()}
+ else if(a==='again'&&T){const k=T.kind,t=T.topic;start(k,t)}
+ else if(!T)return;
+ else if(a==='ans'){const q=T.qs[T.i];if(T.kind!=='mock'&&q.ans!=null)return;q.ans=q.opts[+b.dataset.k];if(T.kind==='mock'&&T.i<T.qs.length-1){T.i++}render()}
+ else if(a==='next'){T.i=Math.min(T.qs.length-1,T.i+1);render()}else if(a==='prev'){T.i=Math.max(0,T.i-1);render()}
+ else if(a==='go'){T.i=+b.dataset.k;render()}else if(a==='flag'){T.qs[T.i].flag=!T.qs[T.i].flag;render()}
+ else if(a==='finish'){const un=T.qs.filter(x=>x.ans==null).length;if(T.kind==='mock'&&un&&!confirm(un+' question(s) not answered. Finish anyway?'))return;finish()}
+ else if(a==='quit'){if(confirm('Quit this theory session?'))home()}});
+$('bTheory').addEventListener('click',home);
+window.__theory={QB,start,finish,get T(){return T}};
 })();
 </script>
 </body>

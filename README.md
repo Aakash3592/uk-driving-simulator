@@ -1,10 +1,10 @@
 # 🚗 UK Driving Test Simulator
 
-A free browser game to practise for the **UK practical driving test**. It covers driving on the left, roundabouts, traffic lights, junctions, zebra crossings, speed limits and the test exercises. You're marked like a real examiner, with driving, serious and dangerous faults.
+A free browser game to practise for the **UK practical driving test** and the **theory test**. It covers driving on the left, roundabouts, traffic lights, junctions, zebra crossings, speed limits and the test exercises. You're marked like a real examiner, with driving, serious and dangerous faults.
 
 **▶ Play now:** https://aakash3592.github.io/uk-driving-simulator/
 
-Works on **desktop, iPhone, iPad and Android**. No install, no sign-up, no internet connection needed once the page has loaded.
+Works on **desktop, iPhone, iPad and Android**. No install and no sign-up. You need an internet connection to open the game.
 
 > ⚠️ This is a practice aid for learning the rules and routines. It does not replace lessons with a qualified driving instructor. Always check the official Highway Code.
 
@@ -13,12 +13,25 @@ Works on **desktop, iPhone, iPad and Android**. No install, no sign-up, no inter
 ## ✨ Features
 
 ### Road features
-- Roundabouts (including one on a dual carriageway) and a mini-roundabout
+- **5 roundabouts and 2 mini-roundabouts**, including four big two-lane roundabouts. One of them, Hospital Roundabout, has 5 exits
+- Three roundabouts on the dual-carriageway bypass, where you need to choose the right approach lane
 - Traffic lights with the UK sequence: red → red + amber → green → amber
 - STOP junction and GIVE WAY junctions
 - Zebra crossings with pedestrians, zig-zag lines and flashing beacons
 - Speed limits: 10 mph (car park), 20 (school lane), 30, 40, 50, national speed limit (60) and a 70 mph dual carriageway
 - Computer-controlled traffic that signals, queues, obeys the lights and gives way
+
+### ⭕ Roundabout challenge
+- Six destinations, routed mainly through roundabouts
+- Marks give-way, approach speed, signals (left, straight and right), approach-lane choice and lane discipline on two-lane roundabouts
+- A results report showing how many roundabouts you drove without a roundabout fault
+
+### 📝 Theory test practice
+- **117 original multiple-choice questions** across 14 topics, with an explanation for every answer
+- **Mock theory test:** 50 random questions, a 57-minute timer, flag-for-review and a question grid; pass mark 43/50
+- **Practise by topic** with instant feedback, and a review of every question you missed
+- Your best scores are saved in the browser
+- The questions are written for practice and are based on the Highway Code. They are not official DVSA questions
 
 ### Mock driving test
 - A "tell me" question before you drive off, and a "show me" task while driving
@@ -28,7 +41,7 @@ Works on **desktop, iPhone, iPad and Android**. No install, no sign-up, no inter
 - Pass mark as in the real test: **15 or fewer driving faults and no serious or dangerous faults**
 
 ### What the examiner marks
-Mirrors, signals (missing, misleading or not cancelled), use of speed, positioning and lane discipline, traffic lights, STOP lines, giving way at junctions and roundabouts, turning right across oncoming traffic, pedestrian crossings, following distance, progress and hesitation, moving off safely, emergency stop reaction, pull-up position and bay park accuracy.
+Mirrors, signals (missing, misleading or not cancelled), roundabout lane choice, use of speed, positioning and lane discipline, traffic lights, STOP lines, giving way at junctions and roundabouts, turning right across oncoming traffic, pedestrian crossings, following distance, progress and hesitation, moving off safely, emergency stop reaction, pull-up position and bay park accuracy.
 
 ### Camera views
 - **Top-down map**

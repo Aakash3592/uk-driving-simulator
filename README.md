@@ -6,7 +6,7 @@ A free browser game to practise for the **UK practical driving test** and the **
 
 Works on **desktop, iPhone, iPad and Android**. No install and no sign-up. You need an internet connection to open the game.
 
-> ⚠️ This is a practice aid for learning the rules and routines. It does not replace lessons with a qualified driving instructor. Always check the official Highway Code.
+> ⚠️ This is a practice aid for learning the rules and routines. It does not replace lessons with a qualified driving instructor. Always check the official Highway Code. Not affiliated with or endorsed by the DVSA.
 
 ---
 
@@ -158,7 +158,7 @@ You can also open `index.html` directly in a browser. The home-screen install on
 
 ## 🤝 Contributing
 
-Contributions are welcome:
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md). New to open source? Look for issues labelled **good first issue**.
 
 1. Fork the repository.
 2. Create a branch: `git checkout -b feature/my-improvement`
@@ -173,3 +173,6 @@ Please report bugs through **Issues**. Include your browser and device, and the 
 ## 📄 Licence
 
 Released under the [MIT License](LICENSE).
+
+Show me / tell me questions adapted from GOV.UK, used under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+

@@ -140,7 +140,7 @@ body.touch #exam{bottom:74px}
 <div id="exam" class="panel"><span class="who">EXAMINER</span><span id="examTxt"></span></div>
 <div id="menu" class="screen show"><div class="card">
   <h1>🚗 UK Driving Test Simulator</h1>
-  <div class="sub">Practise for the UK practical and theory tests: drive on the left, 5 roundabouts (4 big two-lane ones, one with 5 exits), 2 mini-roundabouts, traffic lights, STOP and GIVE WAY junctions, zebra crossings, 20/30/40/50/60/70 mph limits, dual carriageway, sat-nav independent driving, pull up on the left, emergency stop, Show me/Tell me and a reverse bay park — marked like a real examiner (driving, serious and dangerous faults).</div>
+  <div class="sub">Practise for the UK practical and theory tests: drive on the left, 6 roundabouts (including a big 3-lane one on a 6-lane road), 2 mini-roundabouts, traffic lights, STOP and GIVE WAY junctions, zebra crossings, 20/30/40/50/60/70 mph limits, dual carriageway and a 6-lane road, sat-nav independent driving, pull up on the left, emergency stop, Show me/Tell me and a reverse bay park — marked like a real examiner (driving, serious and dangerous faults).</div>
   <button class="btn green" id="bTest" type="button">▶ Start mock driving test</button>
   <button class="btn" id="bPractice" type="button">Free practice drive</button>
   <button class="btn" id="bRb" type="button">⭕ Roundabout challenge</button>
@@ -177,13 +177,13 @@ body.touch #exam{bottom:74px}
   <li>You can hold several buttons at once, for example GO with ◀ or ▶.</li>
   <li>The phone vibrates when you get a fault (Android only), and the screen stays on while you drive.</li></ul>
   <h2>How the car behaves</h2>
-  <ul><li>The car is an automatic. In Drive it <b>creeps forward</b> slowly when you release the brake, like a real automatic – hold the brake to stay still.</li>
+  <ul><li>The car is an automatic. It only moves when you press the accelerator – let go and it slows down gently and stays put once stopped.</li>
   <li>The accelerator and brake build up the longer you hold them. Power fades as you go faster.</li>
   <li>Steering is quick at low speed and gentle at high speed, and the wheel straightens up when you let go.</li>
   <li>Take a corner too fast and the tyres lose grip: the car runs wide and the tyres squeal. In the wet, grip is lower and stopping distances are longer.</li>
   <li>Driving on the verge or pavement is bumpy and slows you down.</li>
   <li>Use the routine <b>Mirrors → Signal → Position → Speed → Look</b>: press <span class="kbd">M</span> before signalling or turning. Indicators self-cancel after a turn.</li>
-  <li><b>First-person view:</b> you sit on the right, as in a UK car, with a rear-view mirror, door mirrors, speedometer and steering wheel. In Reverse, the view turns to look back over your shoulder.</li></ul>
+  <li><b>First-person view:</b> you sit on the right, as in a UK car, with a rear-view mirror, door mirrors, a digital speedometer and steering wheel. In Reverse, the view turns to look back over your shoulder.</li></ul>
   <button class="btn" type="button" data-back>Back</button>
 </div></div>
 <div id="learn" class="screen"><div class="card">
@@ -197,12 +197,14 @@ body.touch #exam{bottom:74px}
   <li><b>Straight ahead:</b> usually no signal on the approach. Signal left after you pass the exit before yours.</li>
   <li><b>Right:</b> signal right on the approach and keep signalling right. After you pass the exit before yours, switch to a left signal.</li>
   <li><b>Big two-lane roundabouts:</b> left or straight on – use the left lane (unless markings say otherwise); right – use the right lane, stay in it on the roundabout, then move to the left lane when safe before your exit. Watch for vehicles crossing your path.</li>
+  <li><b>Lane arrows:</b> arrows painted on the road before each roundabout show which exits each lane is for. Read them early, get into the correct lane in good time and signal.</li>
+  <li><b>Three-lane roundabouts (Parkway):</b> left lane for the 1st exit (left), middle lane for straight on, right lane for turning right. Stay in your lane all the way round and signal before you leave.</li>
   <li><b>Mini-roundabouts:</b> the same rules apply. Go round the painted circle; don't drive straight over it or cut across it.</li></ul>
   <h2>Junctions and signs</h2><ul><li><b>STOP sign/solid line:</b> you must stop at the line, even if the road is clear.</li><li><b>GIVE WAY (double broken line):</b> give way to traffic on the major road.</li><li><b>Traffic lights:</b> red = stop; red + amber = stop and don't go until green; green = go if the way is clear; amber = stop, unless you've crossed the line or are too close to stop safely.</li><li>When turning right, give way to oncoming traffic.</li></ul>
   <h2>Pedestrian crossings</h2><ul><li>At a zebra crossing, give way once a pedestrian has stepped onto it. Be ready to stop for people waiting.</li><li>Never park or overtake on the zig-zag lines.</li></ul>
   <h2>Stopping distances (dry road)</h2>
   <table><tr><th>Speed</th><td>20</td><td>30</td><td>40</td><td>50</td><td>60</td><td>70 mph</td></tr><tr><th>Distance</th><td>12 m</td><td>23 m</td><td>36 m</td><td>53 m</td><td>73 m</td><td>96 m</td></tr></table>
-  <ul><li>Leave at least a two-second gap to the vehicle in front. Double it in the wet.</li><li>On a dual carriageway, keep to the left lane unless you're overtaking.</li></ul>
+  <ul><li>Leave at least a two-second gap to the vehicle in front. Double it in the wet.</li><li>On a dual carriageway, keep to the left lane unless you're overtaking. On a three-lane road such as Parkway, keep left, use the middle lane to pass slower traffic and the right lane only to overtake, then move back left when it is safe.</li></ul>
   <button class="btn" type="button" data-back>Back</button>
 </div></div>
 <div id="tell" class="screen"><div class="card">
@@ -243,6 +245,7 @@ const NODES={
  E:{x:400,y:1300,type:'giveway',main:'v'},F:{x:1600,y:1300,type:'lights'},G:{x:2800,y:1300,type:'roundabout',island:84,ring:60,lanes:2,big:'Hospital Roundabout (5 exits)'},H:{x:4000,y:1300,type:'roundabout',island:70,ring:58,lanes:2,big:'Moor Roundabout'},
  I:{x:400,y:2300,type:'bend'},J:{x:1600,y:2300,type:'roundabout',island:80,ring:60,lanes:2,big:'London Road Roundabout'},K:{x:2800,y:2300,type:'roundabout',island:74,ring:60,lanes:2,big:'Mill Lane Interchange'},L:{x:4000,y:2300,type:'roundabout',island:46,ring:40},
  M:{x:5200,y:1300,type:'mini'},N:{x:5200,y:2300,type:'bend'},Q:{x:5200,y:300,type:'bend'},
+ R:{x:1600,y:3400,type:'bend'},S:{x:2800,y:3400,type:'roundabout',island:90,ring:90,lanes:3,big:'Parkway Roundabout (3 lanes)'},T:{x:4000,y:3400,type:'bend'},
  P:{x:100,y:1300,type:'carpark'}
 };
 const NL=Object.keys(NODES).map(k=>{NODES[k].id=k;NODES[k].edges=[];return NODES[k]});
@@ -252,11 +255,12 @@ const ED=[
  ['I','J',70,'Bypass (dual carriageway)',{dual:1,nsl:1}],['J','K',70,'Bypass (dual carriageway)',{dual:1,nsl:1}],['K','L',70,'Bypass (dual carriageway)',{dual:1,nsl:1}],
  ['A','E',30,'Park Road',{z:[480]}],['E','I',40,'Park Road South'],['B','F',30,'Market Street'],['F','J',40,'London Road'],
  ['C','G',30,'Mill Lane'],['G','K',50,'Mill Lane South'],['D','H',60,'Moor Lane',{nsl:1}],['H','L',60,'Moor Lane South',{nsl:1}],
- ['G','J',30,'Hospital Road'],['H','M',40,'Retail Park Way'],['M','N',30,'Canal Road'],['N','L',30,'Canal Street'],['D','Q',40,'Quarry Road'],['Q','M',30,'Quarry Lane']
+ ['G','J',30,'Hospital Road'],['H','M',40,'Retail Park Way'],['M','N',30,'Canal Road'],['N','L',30,'Canal Street'],['D','Q',40,'Quarry Road'],['Q','M',30,'Quarry Lane'],
+ ['J','R',40,'London Road South'],['R','S',70,'Parkway (6 lanes)',{six:1,nsl:1}],['S','T',70,'Parkway (6 lanes)',{six:1,nsl:1}],['T','L',50,'Eastern Link'],['K','S',50,'Interchange Road']
 ];
 const EDGES=ED.map((d,i)=>{const a=NODES[d[0]],b=NODES[d[1]],o=d[4]||{};const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);
- const e={id:i,a,b,limit:d[2],name:d[3],L,d:{x:dx/L,y:dy/L},dual:!!o.dual,nsl:!!o.nsl,noAI:!!o.noAI,school:!!o.school,zs:o.z||[]};
- e.hw=e.dual?64:32;e.off=e.dual?50:16;e.axis=Math.abs(e.d.x)>.5?'h':'v';a.edges.push(e);b.edges.push(e);return e});
+ const e={id:i,a,b,limit:d[2],name:d[3],L,d:{x:dx/L,y:dy/L},dual:!!(o.dual||o.six),six:!!o.six,nsl:!!o.nsl,noAI:!!o.noAI,school:!!o.school,zs:o.z||[]};
+ e.hw=e.six?92:e.dual?64:32;e.off=e.six?78:e.dual?50:16;e.axis=Math.abs(e.d.x)>.5?'h':'v';a.edges.push(e);b.edges.push(e);return e});
 for(const n of NL){const m=Math.max(...n.edges.map(e=>e.hw));
  if(n.type==='roundabout'){n.h=n.island+n.ring;n.laneR=n.island+n.ring/2}
  else if(n.type==='mini'){n.h=m+10;n.laneR=22;n.dot=11}
@@ -289,7 +293,7 @@ function buildPath(node,eIn,fromN,eOut,toN){
  const p3={x:node.x+dOut.x*h+nOut.x*eOut.off,y:node.y+dOut.y*h+nOut.y*eOut.off};
  const pts=[p0];const td=turnDir(fromN,node,toN);
  const ring=(node.type==='roundabout')||(node.type==='mini'&&td!=='left');
- if(ring){let R=node.laneR;if(node.lanes===2){const dd=exitDelta(node,eIn,eOut);R=dd>3.9?node.island+node.ring*.3:node.island+node.ring*.72}const t0=Math.sqrt(Math.max(1,R*R-eIn.off*eIn.off)),t1=Math.sqrt(Math.max(1,R*R-eOut.off*eOut.off));
+ if(ring){let R=node.laneR;if(node.lanes>=2){const dd=exitDelta(node,eIn,eOut);if(node.lanes===3)R=node.island+node.ring*(dd<2.3?.83:dd>3.9?.17:.5);else R=dd>3.9?node.island+node.ring*.3:node.island+node.ring*.72}const t0=Math.sqrt(Math.max(1,R*R-eIn.off*eIn.off)),t1=Math.sqrt(Math.max(1,R*R-eOut.off*eOut.off));
   const q0={x:node.x+nIn.x*eIn.off-dIn.x*t0,y:node.y+nIn.y*eIn.off-dIn.y*t0},q1={x:node.x+nOut.x*eOut.off+dOut.x*t1,y:node.y+nOut.y*eOut.off+dOut.y*t1};
   const a0=Math.atan2(q0.y-node.y,q0.x-node.x);let a1=Math.atan2(q1.y-node.y,q1.x-node.x);while(a1<=a0+.05)a1+=TAU;
   const b=Math.min(.45,(a1-a0)/3);const rp=a=>({x:node.x+Math.cos(a)*R,y:node.y+Math.sin(a)*R});
@@ -306,8 +310,8 @@ function lightState(n,axis){const t=(time+n.phase)%26;
 const deco=[];
 (function(){const roadNear=(x,y,m)=>{for(const n of NL){if(n.type==='carpark'){if(x>CP.x-m&&x<CP.x+CP.w+m&&y>CP.y-m&&y<CP.y+CP.h+m)return true;continue}if(Math.hypot(x-n.x,y-n.y)<n.h+m+10)return true}
  for(const e of EDGES){const rx=x-e.a.x,ry=y-e.a.y;const s=rx*e.d.x+ry*e.d.y;if(s<-m||s>e.L+m)continue;if(Math.abs(rx*e.d.y-ry*e.d.x)<e.hw+m)return true}return false};
- let tries=0;while(deco.length<520&&tries<9000){tries++;const x=rand(-650,5600),y=rand(-120,2700);
-  const house=Math.random()<.45&&y<1900;const r=house?rand(26,42):rand(10,20);if(roadNear(x,y,house?r+22:r+12))continue;
+ let tries=0;while(deco.length<660&&tries<14000){tries++;const x=rand(-650,5600),y=rand(-120,3800);
+  const house=Math.random()<.45&&(y<1900||y>2700);const r=house?rand(26,42):rand(10,20);if(roadNear(x,y,house?r+22:r+12))continue;
   deco.push(house?{t:'h',x,y,w:r*1.5,hh:r,c:pick(['#b5563b','#8c5a3c','#6e6e78','#a0522d','#7d4b3a']),rot:Math.random()<.5?0:Math.PI/2}:{t:'t',x,y,r,c:pick(['#2f7d32','#3b8f3e','#276b2a'])})}})();
 /* ---------------- STATE ---------------- */
 let time=0,mode='test',running=false,paused=false;
@@ -325,17 +329,20 @@ function resetPlayer(){Object.assign(P,{x:CP.x+90,y:1300,ang:0,v:0,steer:0,gear:
  lights:false,demist:false,wash:0,horn:false,inNode:NODES.P,lastEdge:EDGES[3],nodeInfo:null,offT:0,offFault:0,wrongT:0,wrongFlag:false,spdT:0,spdT2:0,slowT:0,followT:0,rightLaneT:0,
  stopMin:99,moveOffCheck:true,stillT:0,hesT:0,braking:false,prevS:null,prevEdge:null,revNoMirror:false,revDist:0,prevAng:0,collT:-9,zebraWarn:{},curEdgeInfo:null,
  thr:0,brk:0,yaw:0,slip:0,latA:0,lonA:0,roll:0,pitch:0,skid:0,bump:0,lastV:0,squealT:0})}
-function spawnTraffic(){cars=[];const cand=EDGES.filter(e=>!e.noAI);let guard=0;
- while(cars.length<16&&guard++<500){const e=pick(cand),from=Math.random()<.5?e.a:e.b,to=other(e,from);const s=rand(from.h+40,e.L-to.h-80);
+function spawnTraffic(){cars=[];const cand=EDGES.filter(e=>!e.noAI).flatMap(e=>e.six?[e,e,e,e]:[e]);let guard=0;
+ while(cars.length<20&&guard++<600){const e=pick(cand),from=Math.random()<.5?e.a:e.b,to=other(e,from);const s=rand(from.h+40,e.L-to.h-80);
   if(cars.some(c=>c.e===e&&c.from===from&&Math.abs(c.s-s)<90))continue;cars.push(makeCar(e,from,s))}}
 function makeCar(e,from,s){const c={e,from,to:other(e,from),s,mode:'edge',v:e.limit*MPH*.7,fac:rand(.86,1),color:pick(COLORS),x:0,y:0,ang:0,blink:null,stopT:0,stopDone:false,committed:false,len:34,wid:16,stuckT:0,held:false};
- chooseNext(c);placeEdge(c);const d=edgeDir(e,from);c.ang=Math.atan2(d.y,d.x);return c}
+ chooseNext(c);assignLane(c);placeEdge(c);const d=edgeDir(e,from);c.ang=Math.atan2(d.y,d.x);return c}
 function chooseNext(c){const node=c.to;const o=node.edges.filter(ed=>ed!==c.e&&!ed.noAI);const ne=o.length?pick(o):c.e;c.next={e:ne,to:other(ne,node)};
  c.stopDone=false;c.committed=false;c.stopT=0;
  if(node.type==='bend')c.turn='bend';else if(node.type==='roundabout'||node.type==='mini'){const d=exitDelta(node,c.e,ne);c.turn=d<2.3?'left':d>3.9?'right':'straight'}
  else c.turn=turnDir(c.from,node,c.next.to);
  c.blink=c.turn==='left'?'L':c.turn==='right'?'R':null}
-function placeEdge(c){const d=edgeDir(c.e,c.from),n=leftN(d);c.x=c.from.x+d.x*c.s+n.x*c.e.off;c.y=c.from.y+d.y*c.s+n.y*c.e.off;c.tang=Math.atan2(d.y,d.x)}
+function assignLane(c){const e=c.e;c.laneAdj=e.six?pick([0,0,-28,-56]):e.dual?pick([0,0,0,-28]):0;
+ if(e.six)c.fac=c.laneAdj===0?rand(.78,.9):c.laneAdj===-28?rand(.88,.96):rand(.96,1)}
+function laneOff(c,s){const adj=c.laneAdj||0;if(!adj)return c.e.off;const a=clamp((s-c.from.h-30)/200,0,1),b=clamp((c.e.L-c.to.h-30-s)/200,0,1);const f=Math.min(a,b);return c.e.off+adj*f*f*(3-2*f)}
+function placeEdge(c){const d=edgeDir(c.e,c.from),n=leftN(d);const o=laneOff(c,c.s);c.x=c.from.x+d.x*c.s+n.x*o;c.y=c.from.y+d.y*c.s+n.y*o;const k=(laneOff(c,c.s+4)-o)/4;c.tang=Math.atan2(d.y+n.y*k,d.x+n.x*k)}
 function vehicles(){return running?cars.concat([P]):cars}
 function vel(o){return{x:Math.cos(o.ang)*o.v,y:Math.sin(o.ang)*o.v}}
 function junctionClear(node,self){
@@ -378,7 +385,7 @@ function updateCar(c){let vD;
   if(c.s>=entryS){c.node=c.to;c.path=buildPath(c.to,e,c.from,c.next.e,c.next.to);c.ps=c.s-entryS;c.mode='turn'}else{placeEdge(c)}}
  if(c.mode==='turn'){vD=Math.min(turnSpeed(c),obstacleLimit(c));c.v=c.v<vD?Math.min(vD,c.v+40*dt):Math.max(vD,c.v-120*dt);c.ps+=c.v*dt;
   if((c.node.type==='roundabout'||c.node.type==='mini')&&c.turn!=='left'&&c.path.total-c.ps<75)c.blink='L';
-  if(c.ps>=c.path.total){const ex=c.ps-c.path.total;c.e=c.next.e;c.from=c.node;c.to=c.next.to;c.s=c.from.h+ex;c.mode='edge';chooseNext(c);placeEdge(c)}
+  if(c.ps>=c.path.total){const ex=c.ps-c.path.total;c.e=c.next.e;c.from=c.node;c.to=c.next.to;c.s=c.from.h+ex;c.mode='edge';chooseNext(c);assignLane(c);placeEdge(c)}
   else{const q=pathPos(c.path,c.ps);c.x=q.x;c.y=q.y;c.tang=q.ang}}
  if(c.v<1&&!c.held)c.stuckT=(c.stuckT||0)+dt;else if(c.v>5)c.stuckT=Math.max(0,(c.stuckT||0)-dt*4);if(c.stuckT>11)c.stuckT=0;
  c.ang+=angDiff(c.tang,c.ang)*Math.min(1,dt*9);c.brake=c.v<vD-2||vD<c.v-5||c.v<1}
@@ -499,7 +506,7 @@ function setInd(side){if(P.ind===side){P.ind=null;return}P.ind=side;P.indOnT=tim
  if(Math.abs(P.v)>5*MPH&&time-P.lastMirror>5&&ev.es.st!=='go'){fault('D','Mirrors – before signalling','You signalled without checking your mirrors first. Press M before you signal.','mirsig',8);P.mirrorFaultT=time}}
 /* Vehicle model (world units: 8 units = 1 metre, so 1 g = 78.5 units/s²).
    - Pedals ramp in/out so a tap is gentle and a long press is firm (important for touch screens).
-   - Automatic gearbox: idle creep in D/R, power that fades with speed, engine braking off-throttle.
+   - Automatic gearbox (no idle creep), power that fades with speed, engine braking off-throttle.
    - Rolling + aerodynamic drag, extra drag and bumps on grass/pavement.
    - Speed-sensitive steering with self-centring.
    - Tyre grip limit (dry 0.9 g, wet 0.55 g): too much speed in a bend = understeer + tyre squeal.
@@ -514,15 +521,16 @@ function updatePlayer(){const sp0=Math.abs(P.v);
  const lastV=P.v;
  if(P.gear==='D'){let v=Math.max(0,P.v);
   const drive=P.thr*32*Math.max(0,1-Math.pow(v/340,1.5));
-  const creep=(P.thr<.05&&v<VEH.creepV)?(VEH.creepV-v)*1.6*(1-P.brk):0;
+  const creep=0; /* no idle creep: the car only moves when you press the accelerator */
   const resist=v>.05?(1.6+v*v*.00017+(P.thr<.05?1.2+v*.012:0)+(off?12+v*.08:0)):0;
   v+= (drive+creep-resist)*dt;
   const bmax=Math.min(grip,.8*VEH.G);v-=P.brk*bmax*dt;P.v=Math.max(0,v)}
  else{let v=Math.max(0,-P.v);
   const drive=P.thr*16*Math.max(0,1-v/VEH.maxRev);
-  const creep=(P.thr<.05&&v<VEH.creepV*.8)?(VEH.creepV*.8-v)*1.6*(1-P.brk):0;
+  const creep=0;
   const resist=v>.05?(2.5+(off?12:0)):0;
   v+=(drive+creep-resist)*dt;v-=P.brk*Math.min(grip,70)*dt;P.v=-Math.max(0,v)}
+ if(P.thr<.02&&Math.abs(P.v)<.3)P.v=0;
  const sp=Math.abs(P.v);P.braking=P.brk>.05&&sp>.3||(P.brk>.05&&sp<.3);
  P.lonA=dt>0?(Math.abs(P.v)-Math.abs(lastV))/dt:0;
  /* steering */
@@ -605,10 +613,10 @@ function nodeExit(n,eOut){const ni=P.nodeInfo;P.nodeInfo=null;if(!ni||ni.n!==n)r
   else if(d>3.9&&!Rappr)fault('D','Signals – necessary','Signal right on the approach when you’re turning right at a roundabout.','rsigR',4);
   else if(d>=2.3&&d<=3.9&&ni.ind==='R')fault('D','Signals – correctly','A right signal for straight on is misleading.','rsigS',4);
   if(d>=2.3&&P.lastActive.L<time-2.5&&P.ind!=='L')fault('D','Signals – necessary','Signal left after passing the exit before the one you want.','rsigExit',4);
-  if(n.type==='roundabout'){rbStats.n++;if(eIn.dual&&ni.appLat!=null){if(d<2.3&&ni.appLat<34)fault('D','Positioning – lane choice','For the 1st exit (left), approach in the left-hand lane.','rlane1',4);else if(d>3.9&&ni.appLat>38)fault('D','Positioning – lane choice','To turn right at a roundabout, approach in the right-hand lane.','rlane2',4)}
-   if(n.lanes===2&&ni.maxR>0){const mid=n.island+n.ring/2;if(d<2.3&&ni.minR<mid-6)fault('D','Positioning – roundabout lanes','For the 1st exit, stay in the left (outer) lane all the way round.','rlane3',4);
-    else if(d>3.9&&ni.minR>mid+4)toast('I','Tip: on a big 2-lane roundabout, use the right (inner) lane when turning right, then move out to the left lane before your exit.',5000);
-    if(d>=2.3&&ni.maxR-ni.minR>n.ring*.55&&d<=3.9)fault('D','Positioning – roundabout lanes','You wandered across both lanes going straight ahead. Keep to one lane.','rlane4',4)}
+  if(n.type==='roundabout'){rbStats.n++;if(eIn.dual&&ni.appLat!=null){if(d<2.3&&ni.appLat<(eIn.six?62:34))fault('D','Positioning – lane choice','For the 1st exit (left), approach in the left-hand lane.','rlane1',4);else if(d>3.9&&ni.appLat>38)fault('D','Positioning – lane choice','To turn right at a roundabout, approach in the right-hand lane.','rlane2',4)}
+   if(n.lanes>=2&&ni.maxR>0){const mid=n.island+n.ring*(n.lanes-1)/n.lanes,midIn=n.island+n.ring/n.lanes;if(d<2.3&&ni.minR<mid-6)fault('D','Positioning – roundabout lanes','For the 1st exit, stay in the left (outer) lane all the way round.','rlane3',4);
+    else if(d>3.9&&ni.minR>midIn+4)toast('I','Tip: on a big multi-lane roundabout, use the right (inner) lane when turning right, then move out to the left lane before your exit.',5000);
+    if(d>=2.3&&ni.maxR-ni.minR>n.ring*(n.lanes===3?.62:.55)&&d<=3.9)fault('D','Positioning – roundabout lanes','You wandered across lanes going straight ahead. Keep to one lane.','rlane4',4)}
    if(!faults.some(f=>f.t>=ni.t-testStart-1&&/oundabout|Signals|lane/.test(f.cat)))rbStats.clean++}
   mirF();}
  else{const td=turnDir(fromN,n,toN);
@@ -675,13 +683,17 @@ function updateNav(){let text='',arrow='⬆',dist='';
    else{route=planRoute(curEdge,toN,target);if(route&&route.length){const ins=instrFor(route[0]);text=ins.t;arrow=ins.a;if(dl!=null&&dl>0)dist='in '+Math.max(10,Math.round(dl/8/10)*10)+' m'}
     else{text='Turn round when safe and follow the road';arrow='↶'}}}}
  if(text!==navKey){navKey=text;if(running&&text&&ev.bay.st!=='active'&&ev.pull.st!=='active')say(text)}
- $('navText').textContent=text;$('navDist').textContent=dist+(target&&ev.bay.st!=='active'?' · Destination: '+(target===EDGES[3]?'Test centre':target.name):'');$('navArrow').textContent=arrow}
-function updateHUD(){const mph=Math.abs(P.v)/MPH;$('spd').textContent=Math.round(mph);$('gear').textContent=P.gear;$('gear').style.background=P.gear==='R'?'#c62828':'#333';
+ $('navText').textContent=text;$('navDist').textContent=dist+(target&&ev.bay.st!=='active'?' · Destination: '+(target===EDGES[3]?'Test centre':target.name):'')+laneShort();$('navArrow').textContent=arrow}
+function laneNum(){const ci=P.curEdgeInfo;if(P.inNode||!ci||!ci.e.dual||ci.e!==P.lastEdge)return null;const l=ci.latDir;if(ci.e.six)return l>64?[1,3]:l>36?[2,3]:l>8?[3,3]:null;return l>36?[1,2]:l>8?[2,2]:null}
+function laneShort(){const n=laneNum();return n?' · Lane '+n[0]+' of '+n[1]:''}
+function laneTxt(){const n=laneNum();if(!n)return'';const nm=n[1]===3?['left','middle','right (overtaking)']:['left','right (overtaking)'];return'<br>Lane '+n[0]+' of '+n[1]+' – '+nm[n[0]-1]}
+let lastPM=-1;
+function updateHUD(){if(isTouch&&Math.floor(time)!==lastPM){lastPM=Math.floor(time);placeMini()}const mph=Math.abs(P.v)/MPH;$('spd').textContent=Math.round(mph);$('gear').textContent=P.gear;$('gear').style.background=P.gear==='R'?'#c62828':'#333';
  const blink=Math.floor(time*2.6)%2===0;$('indL').classList.toggle('on',P.ind==='L'&&blink);$('indR').classList.toggle('on',P.ind==='R'&&blink);
  $('pThr').firstChild.style.height=Math.round(P.thr*100)+'%';$('pBrk').firstChild.style.height=Math.round(P.brk*100)+'%';
  const ls=$('limitSign');let lim=10,nsl=false,name='Test centre car park';const e=P.inNode&&P.inNode.type==='carpark'?null:P.lastEdge;if(e){lim=e.limit;nsl=e.nsl;name=e.name}
  ls.className='limit'+(nsl?' nsl':'');ls.textContent=nsl?'':lim;ls.title=nsl?'National speed limit ('+lim+' mph here)':lim+' mph';
- $('road').innerHTML=name+'<br>'+(nsl?'National limit – '+lim+' mph':lim+' mph limit')+(opts.wet?'<br>Wet road – leave a 4-second gap':'');
+ $('road').innerHTML=name+'<br>'+(nsl?'National limit – '+lim+' mph':lim+' mph limit')+(opts.wet?'<br>Wet road – leave a 4-second gap':'')+laneTxt();
  $('icM').classList.toggle('on',time-P.lastMirror<1.5);$('icL').classList.toggle('on',P.lights);$('icN').classList.toggle('on',P.demist);$('icU').classList.toggle('on',time<P.wash);
  if(isTouch){TB.lights&&TB.lights.classList.toggle('on',P.lights);TB.demist&&TB.demist.classList.toggle('on',P.demist);TB.wash&&TB.wash.classList.toggle('on',time<P.wash);TB.mir&&TB.mir.classList.toggle('on',time-P.lastMirror<1.2);
   TB.rev&&TB.rev.classList.toggle('on',P.gear==='R');TB.indL&&TB.indL.classList.toggle('on',P.ind==='L'&&blink);TB.indR&&TB.indR.classList.toggle('on',P.ind==='R'&&blink)}
@@ -727,7 +739,7 @@ function draw(){if(opts.view==='gta'&&(running||finished)){drawChase3D();drawMin
   if(!vis((a.x+b.x)/2,(a.y+b.y)/2,e.L/2))continue;
   ctx.strokeStyle='#f2f2f2';ctx.lineWidth=2;
   if(e.dual){ctx.setLineDash([]);const r1=P0(s0,0),r2=P0(s1,0);ctx.strokeStyle='#7a8b5a';ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(r1.x,r1.y);ctx.lineTo(r2.x,r2.y);ctx.stroke();ctx.strokeStyle='#f2f2f2';ctx.lineWidth=2;
-   for(const o of[36,-36]){ctx.setLineDash([22,18]);const p1=P0(s0,o),p2=P0(s1,o);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke()}}
+   for(const o of(e.six?[36,-36,64,-64]:[36,-36])){ctx.setLineDash([22,18]);const p1=P0(s0,o),p2=P0(s1,o);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke()}}
   else{ctx.setLineDash([18,14]);const p1=P0(s0,0),p2=P0(s1,0);ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke()}
   ctx.setLineDash([]);for(const o of[e.hw-4,-e.hw+4]){const p1=P0(s0,o),p2=P0(s1,o);ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();ctx.globalAlpha=1}
   if(e.school){for(const[s,rot]of[[s0+70,Math.atan2(d.y,d.x)+Math.PI/2],[s1-70,Math.atan2(d.y,d.x)-Math.PI/2]]){const sideO=rot>Math.atan2(d.y,d.x)?16:-16;const p=P0(s,sideO);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(rot);ctx.fillStyle='#f2f2f2';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('SLOW',0,5);ctx.restore()}}
@@ -745,9 +757,10 @@ function draw(){if(opts.view==='gta'&&(running||finished)){drawChase3D();drawMin
    else if(e.axis!==n.main){if(n.type==='stop'){ln(2,[],5);txt('STOP',30);sign('stop')}else{ln(2,[8,6],3);ln(8,[8,6],3);drawTri(base.x-dIn.x*36+nn.x*e.off,base.y-dIn.y*36+nn.y*e.off,Math.atan2(dIn.y,dIn.x));sign('gw')}}}
   if(n.type==='roundabout'){ctx.fillStyle='#d8d8d0';ctx.beginPath();ctx.arc(n.x,n.y,n.island+3,0,TAU);ctx.fill();ctx.fillStyle='#4f9a3c';ctx.beginPath();ctx.arc(n.x,n.y,n.island,0,TAU);ctx.fill();
    ctx.fillStyle='#2e7d32';for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(n.x+Math.cos(k*1.3)*n.island*.45,n.y+Math.sin(k*1.3)*n.island*.45,9,0,TAU);ctx.fill()}
-   if(n.lanes===2){ctx.strokeStyle='rgba(242,242,242,.85)';ctx.lineWidth=2;ctx.setLineDash([14,12]);ctx.beginPath();ctx.arc(n.x,n.y,n.island+n.ring/2,0,TAU);ctx.stroke();ctx.setLineDash([]);if(n.big){ctx.save();ctx.translate(n.x,n.y);if(opts.carView)ctx.rotate(-camA);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(n.big,0,4);ctx.restore()}}
+   if(n.lanes>=2){ctx.strokeStyle='rgba(242,242,242,.85)';ctx.lineWidth=2;ctx.setLineDash([14,12]);for(let l=1;l<n.lanes;l++){ctx.beginPath();ctx.arc(n.x,n.y,n.island+n.ring*l/n.lanes,0,TAU);ctx.stroke()}ctx.setLineDash([]);if(n.big){ctx.save();ctx.translate(n.x,n.y);if(opts.carView)ctx.rotate(-camA);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';const bp=n.big.split(' (');bp.forEach((t,i)=>ctx.fillText(i?'('+t:t,0,4+(i-(bp.length-1)/2)*16));ctx.restore()}}
    ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;for(let k=0;k<4;k++){const a0=k*TAU/4+.4;const r=n.laneR;ctx.beginPath();ctx.arc(n.x,n.y,r,a0,a0+.35);ctx.stroke();const ax=n.x+Math.cos(a0+.35)*r,ay=n.y+Math.sin(a0+.35)*r;const ta=a0+.35+Math.PI/2;ctx.beginPath();ctx.moveTo(ax+Math.cos(ta)*6,ay+Math.sin(ta)*6);ctx.lineTo(ax+Math.cos(ta+2.5)*6,ay+Math.sin(ta+2.5)*6);ctx.lineTo(ax+Math.cos(ta-2.5)*6,ay+Math.sin(ta-2.5)*6);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fill()}}
   if(n.type==='mini'){ctx.fillStyle='#f2f2f2';ctx.beginPath();ctx.arc(n.x,n.y,n.dot,0,TAU);ctx.fill()}}
+ ctx.fillStyle='#f2f2f2';for(const a of ARROWS){if(!vis(a.x,a.y,60))continue;for(const pl of a.polys){ctx.beginPath();ctx.moveTo(pl[0].x,pl[0].y);for(let i=1;i<pl.length;i++)ctx.lineTo(pl[i].x,pl[i].y);ctx.closePath();ctx.fill()}}
  if(target&&target!==EDGES[3]){const e=target;const mx=e.a.x+e.d.x*e.L/2,my=e.a.y+e.d.y*e.L/2;ctx.strokeStyle='rgba(255,215,0,'+(.5+.3*Math.sin(time*4))+')';ctx.lineWidth=4;ctx.setLineDash([10,8]);ctx.beginPath();ctx.arc(mx,my,e.hw+30,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.font='26px sans-serif';ctx.textAlign='center';ctx.fillText('🏁',mx,my-e.hw-36)}
  for(const o of deco){if(!vis(o.x,o.y,60))continue;if(o.t==='h'){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-o.w/2+5,-o.hh/2+5,o.w,o.hh);ctx.fillStyle=o.c;ctx.fillRect(-o.w/2,-o.hh/2,o.w,o.hh);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-o.w/2,0);ctx.lineTo(o.w/2,0);ctx.stroke();ctx.restore()}
   else{ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(o.x+4,o.y+4,o.r,0,TAU);ctx.fill();ctx.fillStyle=o.c;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,TAU);ctx.fill()}}
@@ -778,8 +791,8 @@ function drawCar(c,me){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.ang+(me?P.
  if(me&&P.lights){ctx.fillStyle='rgba(255,250,200,.35)';ctx.beginPath();ctx.moveTo(17,-6);ctx.lineTo(60,-16);ctx.lineTo(60,16);ctx.lineTo(17,6);ctx.fill()}
  ctx.restore()}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-function drawMini(){const w=mcv.width,h=mcv.height;mctx.setTransform(1,0,0,1,0,0);mctx.fillStyle='#22301e';mctx.fillRect(0,0,w,h);const sc=Math.min(w/6200,h/2900);mctx.translate(w/2-(2450)*sc,h/2-1300*sc);
- mctx.lineCap='round';for(const e of EDGES){mctx.strokeStyle=e===target?'#ffd33d':e.dual?'#9ab':'#888';mctx.lineWidth=e.dual?7:4;mctx.beginPath();mctx.moveTo(e.a.x*sc,e.a.y*sc);mctx.lineTo(e.b.x*sc,e.b.y*sc);mctx.stroke()}
+function drawMini(){const w=mcv.width,h=mcv.height;mctx.setTransform(1,0,0,1,0,0);mctx.fillStyle='#22301e';mctx.fillRect(0,0,w,h);const sc=Math.min(w/6200,h/3750);mctx.translate(w/2-(2450)*sc,h/2-1850*sc);
+ mctx.lineCap='round';for(const e of EDGES){mctx.strokeStyle=e===target?'#ffd33d':e.dual?'#9ab':'#888';mctx.lineWidth=e.six?10:e.dual?7:4;mctx.beginPath();mctx.moveTo(e.a.x*sc,e.a.y*sc);mctx.lineTo(e.b.x*sc,e.b.y*sc);mctx.stroke()}
  if(route&&route.length){mctx.strokeStyle='#2f81f7';mctx.lineWidth=3;mctx.beginPath();mctx.moveTo(P.x*sc,P.y*sc);for(const st of route){mctx.lineTo(st.n.x*sc,st.n.y*sc)}const last=route[route.length-1];const e=last.oe;mctx.lineTo((e.a.x+e.b.x)/2*sc,(e.a.y+e.b.y)/2*sc);mctx.stroke()}
  mctx.fillStyle='#666';mctx.fillRect(CP.x*sc,CP.y*sc,CP.w*sc,CP.h*sc);
  for(const n of NL){if(n.type==='roundabout'||n.type==='mini'){mctx.fillStyle='#ccc';mctx.beginPath();mctx.arc(n.x*sc,n.y*sc,n.type==='mini'?3:6,0,TAU);mctx.fill()}if(n.type==='lights'){mctx.fillStyle='#ff3b30';mctx.fillRect(n.x*sc-3,n.y*sc-3,6,6)}}
@@ -799,6 +812,34 @@ const SIGNS=[],LIGHTS=[],BEACONS=[],ISL=[];
    else if(n.type==='roundabout'||n.type==='mini')SIGNS.push(Object.assign(sp,{k:'rb'}));
    else if(e.axis!==n.main)SIGNS.push(Object.assign(sp,{k:n.type==='stop'?'stop':'gw'}))}}
  for(const z of ZEB){const e=z.e,n=leftN(e.d);for(const sg of[1,-1])BEACONS.push({x:z.x+n.x*sg*(e.hw+8)+e.d.x*16,y:z.y+n.y*sg*(e.hw+8)+e.d.y*16})}
+})();
+
+/* ---------------- LANE ARROWS painted on the approach to each roundabout ---------------- */
+const ARROWS=[];
+(function(){
+ const AL=38,SW=2.3,HL=10,HW=6.6;                       /* arrow length, stem half-width, head length / half-width */
+ const seg=(x0,y0,x1,y1,w)=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L*w,ny=dx/L*w;return[{x:x0+nx,y:y0+ny},{x:x1+nx,y:y1+ny},{x:x1-nx,y:y1-ny},{x:x0-nx,y:y0-ny}]};
+ const head=(x,y,dx,dy)=>{const px=-dy,py=dx;return[{x:x+dx*HL,y:y+dy*HL},{x:x+px*HW,y:y+py*HW},{x:x-px*HW,y:y-py*HW}]};
+ /* local coords: x = direction of travel, y = to the driver's right */
+ function arrowLocal(set){const P=[];const hasS=!!set.S;const AL=hasS&&(set.L||set.R)?50:38;const xb=hasS?-AL*.3:AL*.02;const ang=.61,bl=14;
+  const xs=hasS?AL/2-HL+1:xb;P.push(seg(-AL/2,0,xs,0,SW));
+  if(hasS)P.push(head(AL/2-HL,0,1,0));
+  for(const side of[-1,1]){if(!(side<0?set.L:set.R))continue;const dx=Math.cos(ang),dy=side*Math.sin(ang);const ex=xb+dx*bl,ey=dy*bl;
+   P.push(seg(xb,0,ex,ey,SW));P.push(head(ex,ey,dx,dy))}
+  return P}
+ function assign(nl,A){
+  if(nl===1)return[{L:A.L,S:A.S,R:A.R}];
+  if(nl===2){const l0=A.L?{L:1,S:A.S}:A.S?{S:1}:{R:1};const l1=A.R?{R:1,S:A.S}:A.S?{S:1}:{L:1};return[l0,l1]}
+  const l0=A.L?{L:1}:A.S?{S:1}:{R:1};const l1=A.S?{S:1}:(A.L&&A.R?{L:1,R:1}:A.L?{L:1}:{R:1});const l2=A.R?{R:1}:A.S?{S:1}:{L:1};return[l0,l1,l2]}
+ for(const n of NL){if(n.type!=='roundabout')continue;
+  for(const e of n.edges){const fromN=other(e,n);const dIn=edgeDir(e,fromN),lf=leftN(dIn);
+   const A={L:false,S:false,R:false};for(const eo of n.edges){if(eo===e)continue;const d=exitDelta(n,e,eo);if(d<2.3)A.L=true;else if(d<=3.9)A.S=true;else A.R=true}
+   const offs=e.six?[78,50,22]:e.dual?[50,22]:[e.off];const lanes=assign(offs.length,A);
+   const base={x:n.x-dIn.x*n.h,y:n.y-dIn.y*n.h};
+   for(const back of[48,125,205]){
+    for(let k=0;k<offs.length;k++){const cx=base.x-dIn.x*back+lf.x*offs[k],cy=base.y-dIn.y*back+lf.y*offs[k];
+     const polys=arrowLocal(lanes[k]).map(pl=>pl.map(p=>({x:cx+dIn.x*p.x-dIn.y*p.y,y:cy+dIn.y*p.x+dIn.x*p.y})));
+     ARROWS.push({x:cx,y:cy,polys,set:lanes[k],node:n,edge:e,lane:k})}}}}
 })();
 const shC={};function shade(hex,f){const k=hex+f.toFixed(2);if(shC[k])return shC[k];const n=parseInt(hex.slice(1),16);const r=Math.min(255,((n>>16)&255)*f)|0,g=Math.min(255,((n>>8)&255)*f)|0,b=Math.min(255,(n&255)*f)|0;return shC[k]=`rgb(${r},${g},${b})`}
 function mkCam(x,y,ang,h,w,hh,hor,foc){return{x,y,ang,ca:Math.cos(ang),sa:Math.sin(ang),h,W:w,H:hh,hor,foc,near:2.5}}
@@ -842,10 +883,10 @@ function scene(g,C,R,full,extra){
   if(e.dual){const p=W2(s0,0),q=W2(s1,0);quad(g,C,p.x,p.y,q.x,q.y,8,'#6f8a52')}
   const lim=full?650:380;
   const dashes=(o)=>{for(let s=s0;s<s1-18;s+=32){const p=W2(s,o);if(Math.abs(p.x-C.x)+Math.abs(p.y-C.y)>lim)continue;const q=W2(s+18,o);quad(g,C,p.x,p.y,q.x,q.y,1,'#eee')}};
-  if(e.dual){dashes(36);dashes(-36)}else dashes(0);
+  if(e.six){dashes(36);dashes(-36);dashes(64);dashes(-64)}else if(e.dual){dashes(36);dashes(-36)}else dashes(0);
   if(full)for(const o of[e.hw-4,-e.hw+4]){const p=W2(s0,o),q=W2(s1,o);quad(g,C,p.x,p.y,q.x,q.y,.7,'#d8d8d8')}}
  for(const n of vN){
-  if(n.type==='roundabout'){if(full&&n.lanes===2){const r=n.island+n.ring/2;for(let k=0;k<28;k+=2){const a0=k/28*TAU,a1=(k+1)/28*TAU;quad(g,C,n.x+Math.cos(a0)*r,n.y+Math.sin(a0)*r,n.x+Math.cos(a1)*r,n.y+Math.sin(a1)*r,1,'#eee')}}gpoly(g,C,circ(n.x,n.y,n.island+3,24),'#d8d8d0');gpoly(g,C,circ(n.x,n.y,n.island,24),'#4f9a3c')}
+  if(n.type==='roundabout'){if(full&&n.lanes>=2){for(let l=1;l<n.lanes;l++){const r=n.island+n.ring*l/n.lanes;for(let k=0;k<40;k+=2){const a0=k/40*TAU,a1=(k+1)/40*TAU;quad(g,C,n.x+Math.cos(a0)*r,n.y+Math.sin(a0)*r,n.x+Math.cos(a1)*r,n.y+Math.sin(a1)*r,1,'#eee')}}}gpoly(g,C,circ(n.x,n.y,n.island+3,24),'#d8d8d0');gpoly(g,C,circ(n.x,n.y,n.island,24),'#4f9a3c')}
   if(n.type==='mini')gpoly(g,C,circ(n.x,n.y,n.dot,16),'#eee');
   if(!full||n.type==='bend')continue;
   for(const e of n.edges){const fromN=other(e,n);const dIn=edgeDir(e,fromN),nn=leftN(dIn);const bx=n.x-dIn.x*n.h,by=n.y-dIn.y*n.h;const L0=e.dual?8:1,L1=e.hw-3;
@@ -853,6 +894,7 @@ function scene(g,C,R,full,extra){
    if(n.type==='lights')line(2,0,0,2);
    else if(n.type==='roundabout'||n.type==='mini'){line(2,8,6,1.5);if(n.type==='mini')line(8,8,6,1.5)}
    else if(e.axis!==n.main){if(n.type==='stop')line(2,0,0,2.6);else{line(2,8,6,1.5);line(8,8,6,1.5)}}}}
+ if(full)for(const a of ARROWS){if(!near(a.x,a.y,0))continue;for(const pl of a.polys)gpoly(g,C,pl,'#ececec')}
  if(full)for(const z of ZEB){if(!near(z.x,z.y,80))continue;const e=z.e,d=e.d,n=leftN(d);
   for(let o=-e.hw+4;o<e.hw-4;o+=10){const cx=z.x+n.x*(o+5),cy=z.y+n.y*(o+5);quad(g,C,cx-d.x*11,cy-d.y*11,cx+d.x*11,cy+d.y*11,3.5,'#eee')}
   for(const sgn of[1,-1])for(const o of[e.hw-4,-e.hw+4,0]){let px=null,py=null;for(let k=0;k<=8;k++){const s=sgn*(18+k*9);const oo=o+(k%2?4:-4)*(o===0?1:Math.sign(o));const x=z.x+d.x*s+n.x*oo,y=z.y+d.y*s+n.y*oo;if(px!=null)quad(g,C,px,py,x,y,.8,'#eee');px=x;py=y}}}
@@ -911,16 +953,24 @@ function dashboard(dh){const g=ctx,top=H-dh;const mph=Math.abs(P.v)/MPH;
  drawMirror(mirrorView('right',sw,shh,P.x-sa*9-ca*2,P.y+ca*9-sa*2,P.ang+Math.PI-.28),rx,sy,sw,shh,10,lit);
  drawMirror(mirrorView('left',sw,shh,P.x+sa*9-ca*2,P.y-ca*9-sa*2,P.ang+Math.PI+.28),lx,sy,sw,shh,10,lit);
  const r=clamp(dh*.3,26,110),cy=top+dh*.36,gx=W/2;
- dial(gx-r*1.25,cy,r,mph,80,10,'mph');
- dial(gx+r*1.25,cy,r,engineRpm(),7,1,'x1000 rpm');
- g.textAlign='center';g.textBaseline='middle';g.fillStyle=P.gear==='R'?'#ff5a4f':'#fff';g.font='800 '+(r*.42)+'px sans-serif';g.fillText(P.gear,gx,cy-r*.1);
- g.font='600 '+(r*.2)+'px sans-serif';g.fillStyle='#9aa4b1';g.fillText(Math.round(mph)+' mph',gx,cy+r*.32);
- const bl=Math.floor(time*2.6)%2===0;g.font='800 '+(r*.32)+'px sans-serif';g.fillStyle=P.ind==='L'&&bl?'#2ee66b':'#2a2f37';g.fillText('◀',gx-r*.42,cy-r*.75);g.fillStyle=P.ind==='R'&&bl?'#2ee66b':'#2a2f37';g.fillText('▶',gx+r*.42,cy-r*.75);
- g.font='700 '+(r*.15)+'px sans-serif';g.fillStyle=P.lights?'#2ee66b':'#2a2f37';g.fillText('LIGHTS',gx,cy-r*1.02);
- if(P.skid>.35){g.fillStyle='#ffb300';g.fillText('⚠ GRIP',gx,cy+r*1.02)}
- const e=P.inNode&&P.inNode.type==='carpark'?null:P.lastEdge;g.save();g.translate(gx,cy+r*.72);g.scale(r/40,r/40);signShape(g,{k:'lim',lim:e?e.limit:10,nsl:e?e.nsl:false});g.restore();
+   dial(gx-r*2.1,cy,r,mph,80,10,'mph');
+   dial(gx+r*2.1,cy,r,engineRpm(),7,1,'x1000 rpm');
+   /* digital speedometer */
+   const e=P.inNode&&P.inNode.type==='carpark'?null:P.lastEdge;const limV=e?e.limit:10;
+   const dcol=mph>limV+8?'#ff5a4f':mph>limV+.5?'#ffb300':'#7cf3ff';
+   const pw=r*1.9,ph=r*1.25,px=gx-pw/2,py=cy-r*.65;
+   g.fillStyle='#05070a';rr2(px,py,pw,ph,Math.max(4,r*.12));g.fill();g.strokeStyle=mph>limV+.5?dcol:'#2c3440';g.lineWidth=Math.max(1.5,r*.035);g.stroke();
+   g.textAlign='center';g.textBaseline='middle';
+   g.font='800 '+(r*.74)+'px "Segoe UI",Roboto,Arial,sans-serif';g.fillStyle='rgba(124,243,255,.07)';g.fillText('88',gx,cy+r*.08);
+   g.fillStyle=dcol;g.shadowColor=dcol;g.shadowBlur=r*.18;g.fillText(String(Math.round(mph)),gx,cy+r*.08);g.shadowBlur=0;
+   g.font='700 '+(r*.15)+'px sans-serif';g.fillStyle='#9aa4b1';g.fillText('MPH',gx,cy+r*.45);
+   g.font='800 '+(r*.24)+'px sans-serif';g.fillStyle=P.gear==='R'?'#ff5a4f':'#ffffff';g.fillText(P.gear,gx-pw*.34,cy-r*.42);
+   g.save();g.translate(gx+pw*.34,cy-r*.42);g.scale(r/58,r/58);signShape(g,{k:'lim',lim:limV,nsl:e?e.nsl:false});g.restore();
+   const bl=Math.floor(time*2.6)%2===0;g.font='800 '+(r*.32)+'px sans-serif';g.fillStyle=P.ind==='L'&&bl?'#2ee66b':'#2a2f37';g.fillText('◀',gx-r*.5,cy-r*.9);g.fillStyle=P.ind==='R'&&bl?'#2ee66b':'#2a2f37';g.fillText('▶',gx+r*.5,cy-r*.9);
+   g.font='700 '+(r*.15)+'px sans-serif';g.fillStyle=P.lights?'#2ee66b':'#2a2f37';g.fillText('LIGHTS',gx,cy-r*.9);
+   if(P.skid>.35){g.fillStyle='#ffb300';g.font='700 '+(r*.16)+'px sans-serif';g.fillText('⚠ GRIP',gx,cy+r*.8)}
  if(!isTouch){const gsx=W*.2,gsy=top+dh*.62;g.fillStyle='#0f1114';rr2(gsx-r*.5,gsy-r*.65,r,r*1.3,8);g.fill();g.font='700 '+(r*.22)+'px sans-serif';['P','R','N','D'].forEach((k,i)=>{g.fillStyle=P.gear===k?'#ffd33d':'#5b6470';g.fillText(k,gsx,gsy-r*.45+i*r*.3)})}
- const wr=clamp(dh*.95,60,340),wx=W/2,wy=H+wr*.42;g.save();g.translate(wx,wy);g.rotate(P.steer*3.6);g.strokeStyle='#1b1d20';g.lineWidth=wr*.13;g.beginPath();g.arc(0,0,wr,0,TAU);g.stroke();g.strokeStyle='#2c3036';g.lineWidth=wr*.04;g.beginPath();g.arc(0,0,wr*1.03,Math.PI*1.1,Math.PI*1.9);g.stroke();
+ const wr=clamp(dh*.95,60,340),wx=W/2,wy=H+wr*.68;g.save();g.translate(wx,wy);g.rotate(P.steer*3.6);g.strokeStyle='#1b1d20';g.lineWidth=wr*.13;g.beginPath();g.arc(0,0,wr,0,TAU);g.stroke();g.strokeStyle='#2c3036';g.lineWidth=wr*.04;g.beginPath();g.arc(0,0,wr*1.03,Math.PI*1.1,Math.PI*1.9);g.stroke();
  g.strokeStyle='#202328';g.lineWidth=wr*.11;for(const a of[Math.PI,0,Math.PI/2]){g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*wr,Math.sin(a)*wr);g.stroke()}
  g.fillStyle='#24272c';g.beginPath();g.arc(0,0,wr*.24,0,TAU);g.fill();g.fillStyle='#d0021b';g.font='800 '+(wr*.1)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('L',0,0);g.restore();
  if(P.horn){g.fillStyle='rgba(255,211,61,.9)';g.font='800 '+(r*.3)+'px sans-serif';g.fillText('HORN',W/2,top-12)}
@@ -934,7 +984,7 @@ function draw3D(){ctx.setTransform(DPR,0,0,DPR,0,0);const rev=P.gear==='R';const
  const C=mkCam(P.x-sa*3.5-ca*2,P.y+ca*3.5-sa*2,P.ang+P.slip*.5,10.5,W,H,hor,Math.max(W*.6,H*.8));
  ctx.save();ctx.translate(W/2+sh.x,H/2);ctx.rotate(-P.roll*.45);ctx.translate(-W/2,-H/2);scene(ctx,C,isTouch?950:1150,true);ctx.restore();dashboard(dh)}
 /* ---------------- CLOSE CHASE CAMERA (GTA-style) ---------------- */
-const CH={a:null,x:0,y:0,dist:64,lean:0};
+const CH={a:null,x:0,y:0,dist:104,lean:0};
 function playerCar3(g,C){const ang=P.ang+P.slip;const ca=Math.cos(ang),sa=Math.sin(ang);
  for(const[l,w]of[[11,7.6],[11,-7.6],[-11,7.6],[-11,-7.6]])box(g,C,P.x+ca*l-sa*w,P.y+sa*l+ca*w,ang+(l>0?P.steer:0),9,3,0,5.5,'#15171a');
  const pc={x:P.x,y:P.y,ang,color:'#f2f3f5',blink:P.ind,brake:P.braking||Math.abs(P.v)<1,v:Math.abs(P.v),lean:-P.roll*38,dip:P.pitch*55};car3(g,C,pc);
@@ -947,12 +997,12 @@ function playerCar3(g,C){const ang=P.ang+P.slip;const ca=Math.cos(ang),sa=Math.s
 function drawChase3D(){ctx.setTransform(DPR,0,0,DPR,0,0);const sp=Math.abs(P.v);
  if(CH.a==null){CH.a=P.ang;CH.x=P.x;CH.y=P.y}
  CH.a+=angDiff(P.ang+P.slip*.6,CH.a)*Math.min(1,dt*(3.0+sp/45));
- const tgtD=64+Math.min(16,sp*.14)+clamp(P.lonA*.07,-7,7);CH.dist+=(tgtD-CH.dist)*Math.min(1,dt*2.5);
+ const tgtD=104+Math.min(20,sp*.16)+clamp(P.lonA*.07,-7,7);CH.dist+=(tgtD-CH.dist)*Math.min(1,dt*2.5);
  CH.x+=(P.x-CH.x)*Math.min(1,dt*14);CH.y+=(P.y-CH.y)*Math.min(1,dt*14);
  CH.lean+=(P.roll-CH.lean)*Math.min(1,dt*4);
- const ca=Math.cos(CH.a),sa=Math.sin(CH.a);const hgt=19+Math.min(4,sp*.04)+P.pitch*25;
+ const ca=Math.cos(CH.a),sa=Math.sin(CH.a);const hgt=34+Math.min(5,sp*.05)+P.pitch*25;
  const cx=CH.x-ca*CH.dist,cy=CH.y-sa*CH.dist;
- const small=Math.min(W,H)<500;const foc=Math.max(W*.62,H*.9)*(1-Math.min(.12,sp/900));
+ const small=Math.min(W,H)<500;const foc=Math.max(W*.46,H*.74)*(1-Math.min(.1,sp/900));
  const sh=shakeXY();const hor=H*(small?.4:.44)+sh.y;
  const C=mkCam(cx,cy,CH.a,hgt,W,H,hor,foc);C.near=4;
  ctx.save();ctx.translate(W/2+sh.x,H/2);ctx.rotate(-CH.lean*.35);ctx.translate(-W/2,-H/2);
@@ -1028,7 +1078,7 @@ $('oGrip').addEventListener('change',e=>{opts.wet=e.target.value==='wet'});
 resetPlayer();spawnTraffic();P.x=1600;P.y=1300;setView(opts.view);
 requestAnimationFrame(frame);
 window.__sim={step(sec){const n=Math.round(sec*60);for(let i=0;i<n;i++){dt=1/60;time+=dt;if(running)updatePlayer();for(const c of cars)updateCar(c);updatePeds();if(running){playerRules();updateEvents();updateNav();addSkid()}}draw();if(running)updateHUD()},
- P,get cars(){return cars},startGame,keys,NODES,EDGES,get faults(){return faults},get ev(){return ev},action,setView,draw3D,TB,isTouch,opts};
+ P,ARROWS,get cars(){return cars},startGame,keys,NODES,EDGES,get faults(){return faults},get ev(){return ev},action,setView,draw3D,TB,isTouch,opts};
 })();
 </script>
 <script>
